@@ -52,7 +52,7 @@ for f in "$in"/*.deb; do
   fi
 done
 
-rpmsign --define "_gpg_name $fpr" --define "_openpgp_sign_id $fpr" --addsign "$out"/rpm/fedora44/*.rpm
+rpmsign --define "__gpg $(command -v gpg)" --define "_gpg_name $fpr" --define "_openpgp_sign_id $fpr" --addsign "$out"/rpm/fedora44/*.rpm
 createrepo_c --quiet "$out/rpm/fedora44"
 gpg --batch --yes --detach-sign --armor "$out/rpm/fedora44/repodata/repomd.xml"
 cat > "$out/aer.repo" <<REPO
@@ -76,6 +76,10 @@ for d in "${debs[@]}"; do (
   gpg --batch --yes --clearsign -o InRelease Release
   gpg --batch --yes --detach-sign --armor -o Release.gpg Release
 ); done
+
+# The Files extensions' installer, at a short address (LOCAL_INSTALLER for testing).
+if [ -n "${LOCAL_INSTALLER:-}" ]; then cp "$LOCAL_INSTALLER" "$out/extensions.sh"
+else curl -fsSL -o "$out/extensions.sh" "https://raw.githubusercontent.com/$org/aer-extensions/main/install.sh"; fi
 
 sed -i "s/@FPR@/$fpr/g" "$out/index.html"
 touch "$out/.nojekyll"

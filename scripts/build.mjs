@@ -53,6 +53,7 @@ writeFileSync(here('index.html'), `<!doctype html>
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Aer Suite, beside a marble head of Venus above the clouds of Mount Olympus">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" media="(hover:none)" content="${SCENES[0].roof}">
 <meta name="theme-color" content="${SCENES[0].ground}">
 <script>if(window.WebGL2RenderingContext&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/[?&]static/.test(location.search))document.documentElement.classList.add('live','first')</script>
 <link rel="icon" href="icon.svg">
@@ -60,10 +61,11 @@ writeFileSync(here('index.html'), `<!doctype html>
 ${[['-tall', '(max-aspect-ratio:1/1)'], ['-wide', '(min-aspect-ratio:8/5)'], ['', '(min-aspect-ratio:1001/1000) and (max-aspect-ratio:1599/1000)']].map(([s, m]) => `<link rel="preload" href="stills/olympus${s}.webp" as="image" media="${m}" fetchpriority="high">`).join('\n')}
 <link rel="preload" href="fonts/cinzel.woff2" as="font" type="font/woff2" crossorigin>
 ${['js/gl.js', 'js/lines.js', 'js/win.js', 'art/sizes.js', 'js/pose.js', 'js/shaders.js', 'scenes.js'].map(f => `<link rel="modulepreload" href="${f}">`).join('')}
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/main.js" onerror="document.documentElement.classList.remove('live','first')"></script>
 </head>
 <body>
 <a class="skip" href="#install">Skip to install</a>
+<i id="edge" aria-hidden="true"></i>
 <div id="world" aria-hidden="true"><div><div id="pin"><canvas id="sky"></canvas><svg id="lines"></svg><div id="win"></div><svg id="suite" viewBox="-6.2 53.1 389.3 240.6"><path ${shift} d="${script}"/></svg></div></div></div>
 <nav class="top" aria-label="Main"><a class="brand" href="#olympus" aria-label="Aer Suite">${logo}</a><a class="opt" href="#aerplay">Apps</a><a class="opt" href="#pillars">Files</a><a href="#install">Install</a><a href="https://github.com/crgklr/aersuite">GitHub</a></nav>
 <nav class="rail" aria-label="Scenes">${SCENES.map(s => `<a href="#${s.id}"><span>${s.name}</span></a>`).join('')}</nav>

@@ -11,7 +11,7 @@
 //   kind: 'sky' fills the window; wide: spans the window, mirrored past its edges; deep, lid: a color it settles into at the bottom or above the top; small: phones load the -s file; edge 'l' and grow: [x, y] keep a cut side at the window's edge;
 //   photo: true (on the scene) shows the layers in their own colors instead of coloring their light; flip mirrors; sea mirrors it in the water; far puts it behind the clouds
 //
-// foot: the color of the picture's lowest edge, for the strip a phone browser shows under its address bar.
+// foot: the color of the picture's lowest edge, for the strip a phone browser shows under its address bar. roof: the color of its top edge, for the status bar. Measure both with the phone tools.
 //
 // LOOK. Art holds light only (0 black, 1 white). A row of art/luts.png turns light into color:
 //   sky: [horizon, zenith]  cloud: [shadow, light]  sea: [dark, light]  disc: the moon's tone
@@ -34,7 +34,7 @@ const tall = (n, o = {}) => ({ src: `art/${n}-tall.webp`, tall: true, wide: true
 
 export const SCENES = [
   {
-    id: 'olympus', name: 'Olympus', hold: .5, foot: '#C7D7EA',
+    id: 'olympus', name: 'Olympus', hold: .5, foot: '#C7D7EA', roof: '#0A1E74',
     ink: NAVY, navInk: CREAM, head: NAVY, ground: COBALT, line: CREAM, suite: '#A9D3FF',
     copy: { h1: true, title: 'Free Linux apps that get along with Macs and Apple TV.', body: [], links: [['Install', '#install'], ['See the apps', '#aerplay']],
       at: [72, 832, 480], phone: { at: [48, 1378, 690] } },
@@ -51,22 +51,22 @@ export const SCENES = [
     ],
   },
   {
-    id: 'aerplay', name: 'AerPlay', hold: .7, foot: '#BCCEE7',
+    id: 'aerplay', name: 'AerPlay', hold: .7, foot: '#BCCEE7', roof: '#FEFAEF',
     ink: NAVY, head: COBALT, ground: '#FDF6E3', line: COBALT, suite: '#2F6FF2',
     copy: { title: 'AerPlay', body: ['Find a video on the web.<br>Play it on your Apple TV.', 'Ads, pop-ups, and redirects on the page are blocked, so all that reaches the TV is the video.'], links: [['AerPlay on GitHub', GH + '/aerplay']],
       head: [66, 125, 100], at: [70, 262, 480], phone: { at: [52, 250, 660] } },
-    win: { ...LENS, kind: 'tv', crop: [.1, .323, .7778, .505], at: [640, 96, 1040], phone: { at: [60, 655, 860] } },
+    win: { ...LENS, kind: 'tv', crop: [.1, .323, .7778, .505], at: [640, 96, 1040], phone: { at: [60, 690, 860] } },
     peeks: [ // two close crops of one card: the whole card would be too small to read
       { ...AERPLAY, crop: [.1368, .9074, .27, .0877], at: [60, 716, 640], phone: { at: [48, 1360, 600] }, alt: 'AerPlay has found a video, The Long Way Home' },
       { ...AERPLAY, crop: [.735, .9074, .1282, .0877], at: [500, 822, 310], phone: { at: [400, 1480, 330] }, alt: 'Its Play on TV button' },
     ],
     look: { ramp: 1, sky: [.99, .99], cloud: [.86, .98], stone: [.9, .75, .25], disc: .9, flat: .99, screen: [1, .7, 22.5], paper: .99, inkTone: 0, phone: { ramp: 0, sky: [.42, .99], cloud: [.70, .97], paper: .97, inkTone: .27, flat: .97 } },
-    calm: [300, 300, 700, 300], cam: 48, thin: .5, clear: 3, lines: 'lines/aerplay.svg', circle: [1130, 470, 392], moon: 0, phone: { thin: .1, calm: [390, 230, 900, 330], circle: [520, 865, 330] },
+    calm: [300, 300, 700, 300], cam: 48, thin: .5, clear: 3, lines: 'lines/aerplay.svg', circle: [1130, 470, 392], moon: 0, phone: { thin: .1, calm: [390, 230, 900, 330], circle: [520, 900, 330] },
     layers: [{ ...tall('aerplay-sky'), kind: 'sky', only: 'phone', into: [0, 60], out: [0, -120] },
       { key: 'venus', src: 'art/venus.webp', at: [950, 370, .8], out: [0, -380], phone: { at: [120, 930, .72] } }],
   },
   {
-    id: 'aeremote', name: 'AeRemote', hold: .7, foot: '#FCAF8F',
+    id: 'aeremote', name: 'AeRemote', hold: .7, foot: '#FCAF8F', roof: '#F35E4A',
     ink: '#1B0B5E', head: '#1B0B5E', ground: '#FF5A36', line: '#FFF6E6', suite: '#1B0B5E',
     copy: { title: 'AeRemote', body: ['The Apple TV remote, on your desktop.', 'Swipe on the touchpad, type with your real keyboard, and see what’s playing. On GNOME it also sits in Quick Settings.'], links: [['AeRemote on GitHub', GH + '/aeremote']],
       head: [66, 117, 86], at: [70, 208, 420], phone: { at: [52, 250, 660] } },
@@ -75,13 +75,13 @@ export const SCENES = [
     calm: [270, 260, 420, 300], cam: 37, thin: .1, clear: 3, lines: 'lines/aeremote-r3.svg', circle: [860, 612, 392], moon: 0, phone: { calm: [390, 330, 900, 330], circle: [348, 1320, 392], grow: [620, 1270], lines: 'lines/aeremote-r3.svg', linesAt: [200.8, 1052.8, .362] },
     layers: [
       { src: 'art/aeremote-sky.webp', kind: 'sky', wide: true, at: [0, 0, 1], into: [0, 60], out: [0, -60], phone: tall('aeremote-sky') },
-      { src: 'art/aeremote-temple.webp', edge: 'l', at: [0, 0, 1], into: [0, 170], out: [0, -130], phone: tall('aeremote-temple') },
+      { src: 'art/aeremote-temple.webp', edge: 'l', at: [0, 0, 1], into: [0, 170], out: [0, -130], phone: tall('aeremote-temple', { at: [-290, -70, 1] }) },
       { src: 'art/aeremote-clouds.webp', wide: true, drift: 16, at: [0, 0, 1], into: [0, 320], out: [0, -260], phone: tall('aeremote-clouds') },
       { src: 'art/aeremote-statue.webp', small: true, grow: [1158, 600], at: [0, 0, 1], into: [520, 0], out: [520, 0], phone: { at: [200.8, 1052.8, .362] } }, // comes and goes on the right: its right side is cut
     ],
   },
   {
-    id: 'pillars', name: 'The Acropolis', hold: .7, foot: '#EDD6B6',
+    id: 'pillars', name: 'The Acropolis', hold: .7, foot: '#EDD6B6', roof: '#FDA35A',
     ink: '#0C1668', head: '#0C1668', ground: '#FF9A5A', line: '#0C1668', suite: '#1532C8',
     copy: { title: 'Nautilus Pillars', body: ['Folders in columns, in GNOME Files.', 'As in the Mac’s Finder, with a preview and details of the file you pick. <span class="nb">Press <kbd>Ctrl</kbd> <kbd>3</kbd>.</span>'], links: [['Pillars on GitHub', GH + '/aer-extensions']],
       head: [66, 98, 72], at: [70, 276, 370], phone: { at: [52, 236, 660] } },
@@ -98,7 +98,7 @@ export const SCENES = [
     ],
   },
   {
-    id: 'split', name: 'Two faces', hold: .7, foot: '#E9E1CA',
+    id: 'split', name: 'Two faces', hold: .7, foot: '#E9E1CA', roof: '#FEC894',
     ink: '#0C1668', head: '#1532C8', ground: '#FFF1D6', line: '#1532C8', suite: '#2F6FF2',
     copy: { title: 'Nautilus Split', body: ['Two folders side by side, in one Files window.', 'As in KDE’s Dolphin. Press <kbd>F3</kbd> to open the second pane, and again to close it.'], links: [['Split on GitHub', GH + '/aer-extensions']],
       head: [64, 74, 84], at: [68, 186, 330], apart: true, phone: { at: [52, 236, 676] } },
@@ -112,7 +112,7 @@ export const SCENES = [
     ],
   },
   {
-    id: 'aerdrop', name: 'The sirens', hold: .6, foot: '#083B46',
+    id: 'aerdrop', name: 'The sirens', hold: .6, foot: '#083B46', roof: '#022935',
     ink: '#FDF6E3', head: '#FDF6E3', ground: '#073F4E', line: '#E9E3B4', suite: '#8CC8FF',
     copy: { title: 'Next: AerDrop', lines: 2, body: ['AirDrop between Linux and Apple devices. It’s in development and not ready to download.'], links: [], head: [66, 90, 76], at: [70, 276, 400], phone: { at: [52, 250, 660] } },
     win: { kind: 'empty', size: [470, 246], at: [72, 690, 470], phone: { size: [600, 240], at: [90, 1230, 600] }, text: 'In development.<br>Nothing to show yet.' },
@@ -124,7 +124,7 @@ export const SCENES = [
     })),
   },
   {
-    id: 'install', name: 'Vesuvius', hold: 'flow', foot: '#00141C',
+    id: 'install', name: 'Vesuvius', hold: 'flow', foot: '#00141C', roof: '#011921',
     ink: '#FDF6E3', head: '#FDF6E3', ground: '#002B36', line: '#FFB454', suite: '#8CC8FF',
     copy: {
       title: 'Install', head: [66, 82, 104], at: [70, 216, 400], phone: { at: [52, 236, 440] },

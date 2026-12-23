@@ -8,10 +8,15 @@ const root = document.documentElement, $ = (q, e = document) => e.querySelector(
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const query = new URLSearchParams(location.search), debug = query.has('hold'); // ?hold: draws only when told to, for screenshots
 const secs = SCENES.map(s => document.getElementById(s.id)), stages = secs.map(s => $('.stage', s)), last = secs.length - 1;
-const rail = $$('.rail a'), nav = $('nav.top'), suite = $('#suite'), pin = $('#pin'), theme = $('meta[name=theme-color]');
+const rail = $$('.rail a'), nav = $('nav.top'), suite = $('#suite'), pin = $('#pin'), themes = $$('meta[name=theme-color]');
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-// What shows where the picture ends: under a phone browser's address bar, and when the page is pulled past its end.
-const behind = c => { if (TOUCH && behind.now !== c) { behind.now = c; root.style.background = pin.style.background = c; } };
+// What a phone shows past the picture: `foot` below it, `roof` behind the status bar. Safari reads the roof from #edge, and
+// reads it again only when the element is new.
+const behind = (roof, foot) => {
+  if (!TOUCH) return;
+  if (behind.foot !== foot) { behind.foot = foot; root.style.backgroundColor = pin.style.backgroundColor = foot; }
+  if (behind.roof !== roof) { behind.roof = roof; const e = $('#edge'), n = e.cloneNode(); n.style.backgroundColor = roof; e.replaceWith(n); for (const m of themes) m.content = roof; }
+};
 
 for (const b of $$('.cmd button')) {
   b.hidden = false;
@@ -26,13 +31,13 @@ for (const im of $$('.shot img')) { const bad = () => { const f = im.closest('.s
 
 let sky, lines, win, F, words = [], stops = [], raf = 0;
 const goStatic = why => { // the static page is shorter, so stay at the same scene
-  const at = stops.length ? Math.round(locate(scrollY).p) : 0; cancelAnimationFrame(raf); root.classList.remove('live', 'ready', 'landed', 'dip'); root.dataset.static = why; for (const s of stages) s.style.visibility = ''; if (at) secs[at].scrollIntoView({ behavior: 'instant' }); };
+  const at = stops.length ? Math.round(locate(scrollY).p) : 0; cancelAnimationFrame(raf); root.classList.remove('live', 'ready', 'landed', 'dip'); root.dataset.static = why; root.style.backgroundColor = ''; for (const s of stages) s.style.visibility = ''; if (at) secs[at].scrollIntoView({ behavior: 'instant' }); };
 
 // Where each scene starts and stops holding, in page pixels, and where the frame sits in the window.
 function measure() {
-  const y = scrollY, vh = stages[0].offsetHeight, c = $('#sky'); F = frame(vh, c.clientHeight || innerHeight, root.clientWidth); lines.resize(F);
+  const y = scrollY, vh = stages[0].clientHeight, c = $('#sky'); F = frame(vh, c.clientHeight || innerHeight, root.clientWidth); lines.resize(F);
   words = stages.map(s => $$('h2 span, h2.on:not(.apart), .say', s).map(e => { const r = e.getBoundingClientRect(), t = s.getBoundingClientRect().top; return [r.left - 14, r.top - t - 8, r.right + 14, r.bottom - t + 8]; })); // the drawing stays out of these
-  stops = secs.map((s, i) => { const r = s.getBoundingClientRect(), top = r.top + y; return i === last ? [top, Math.max(root.scrollHeight - innerHeight, top + 1)] : [top, Math.max(top + 1, top + r.height - vh)]; });
+  stops = secs.map((s, i) => { const r = s.getBoundingClientRect(), top = r.top + y; if (TOUCH && i < last) { const a = top - (parseFloat(getComputedStyle(s).marginTop) || 0); return [a, Math.max(a + 1, a + SCENES[i].hold * vh)]; } return i === last ? [top, Math.max(root.scrollHeight - innerHeight, top + 1)] : [top, Math.max(top + 1, top + r.height - vh)]; });
 }
 function locate(y) {
   let i = 0; while (i < stops.length - 1 && y >= stops[i + 1][0]) i++;
@@ -47,16 +52,17 @@ function page(pos) { // the HTML that follows the picture
   const at = Math.floor(pos.p + .4);
   if (at !== near) {
     near = at; const s = scene(at, F); rail.forEach((a, k) => k === at ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
-    root.style.setProperty('--now', s.navInk ? s.navInk : s.ink); root.style.setProperty('--now-suite', s.suite); root.style.setProperty('--now-ground', s.ground); root.classList.toggle('first', at === 0);
+    root.style.setProperty('--now', s.navInk ? s.navInk : s.ink); root.style.setProperty('--now-suite', s.suite); root.style.setProperty('--now-ground', TOUCH && F.phone ? s.roof : s.ground); root.classList.toggle('first', at === 0);
     for (const k of [at, at + 1, at - 1]) if (SCENES[k]) { sky.loadFor(k); lines.loadFor(k); win.loadFor(k); }
-    sky.keep(at); theme.content = s.ground;
+    sky.keep(at); if (!TOUCH) for (const m of themes) m.content = s.ground;
   }
-  nav.classList.toggle('solid', pos.i === last ? scrollY > stops[last][0] + 30 : pos.u > .02 && pos.u < .98); // its own ground while the picture changes
+  nav.classList.toggle('solid', pos.i === last ? scrollY > stops[last][0] + 30 : pos.u > (F.phone ? pos.i ? .16 : .24 : .02) && pos.u < .98); // its own ground while the picture changes
   for (let i = 0; i < secs.length; i++) { // words leave before the change and arrive after it
     const o = i === pos.i ? (pos.u ? 1 - clamp((pos.u - .03) / (F.phone ? .12 : .2)) : 1) : i === pos.i + 1 && pos.u ? clamp(F.phone ? (pos.u - .88) / .1 : (pos.u - .72) / .24) : 0; // on a phone the words would cross the faces, so they wait
     if (stages[i]._o !== o) { stages[i]._o = o; stages[i].style.setProperty('--o', o.toFixed(3)); stages[i].style.visibility = o ? '' : 'hidden'; }
   }
-  const foot = k => hex(scene(Math.min(k, last), F).foot || SCENES[Math.min(k, last)].ground); behind(`rgb(${mixv(foot(pos.i), foot(pos.i + 1), Math.round(clamp(((pos.u || 0) - .1) / .5) * 20) / 20).map(Math.round)})`);
+  const edge = (k, from) => `rgb(${mixv(hex(SCENES[pos.i][k]), hex(SCENES[Math.min(pos.i + 1, last)][k]), Math.round(clamp(((pos.u || 0) - from) / .5) * 20) / 20).map(Math.round)})`;
+  behind(edge('roof', .3), edge('foot', .1));
   const v = pos.i ? 1 : pos.u || 0, l = scene(0, F).layers.find(l => /logo/.test(l.src)), q = F.phone ? l.phone : l; // "Suite" is written in the script on top, and un-writes itself first
   suite.style.visibility = v < .4 ? '' : 'hidden';
   if (v < .4) { const y = (q.top ? 0 : F.y0) + (q.at[1] - 300 * ease(v)) * F.u; suite.style.cssText = `left:${F.x0 + q.at[0] * F.u}px;top:${y}px;width:${l.size[0] * q.at[2] * F.u}px;height:${l.size[1] * q.at[2] * F.u}px;clip-path:inset(-20% ${(clamp((v - .02) / .3) * 78).toFixed(1)}% -20% -5%)`; }
@@ -73,7 +79,7 @@ function draw(now, moving) {
 function tick(now) {
   raf = requestAnimationFrame(tick);
   const dt = Math.min(100, now - prev), target = scrollY, gap = locate(target).p - locate(cur).p;
-  if (Math.abs(gap) > 1.35 && now - dipT > 900) { dipT = now; root.classList.add('dip', 'eased'); const g = SCENES[Math.round(locate(target).p)].ground; behind(g); root.style.background = g; } // a long jump (menu links): dissolve once instead of racing through every scene
+  if (Math.abs(gap) > 1.35 && now - dipT > 900) { dipT = now; root.classList.add('dip', 'eased'); const g = SCENES[Math.round(locate(target).p)].ground; behind(g, g); if (!TOUCH) root.style.background = g; } // a long jump (menu links): dissolve once instead of racing through every scene
   if (now - dipT < 900) {
     if (now - dipT > 240 && (Math.abs(target - seen) < 2 || now - dipT > 850)) { cur = target; lastP = -1; sky.fresh = true; root.classList.remove('dip'); dipT = -1e4; }
     seen = target; if (dipT > 0) return;
@@ -108,7 +114,8 @@ async function start() {
   window.AER = { sky, lines, win, measure, locate, stops: () => stops, pos: () => locate(cur).p,
     frame(y, time = 40, passes = 10) { cur = y; sky.fresh = true; const pos = locate(y); page(pos); lines.update(pos, F); for (let k = 0; k < passes; k++) sky.render(pos, { time, blend: k ? .16 : 1, F }); return pos; } };
   if (!debug) { t0 = prev = performance.now(); draw(prev, false); raf = requestAnimationFrame(tick); }
-  root.classList.add('ready');
+  root.classList.add('ready'); window.AER.since = performance.now();
 }
 calm.addEventListener('change', () => { if (calm.matches) goStatic('reduced motion'); else location.reload(); });
 start();
+if (query.has('info')) import('./info.js').then(m => m.info(() => window.AER));

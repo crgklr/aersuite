@@ -74,12 +74,23 @@ html:not(.live) .shot.lens{display:none}
 .live section:not(#install) .stage{position:sticky;top:0}
 /* Phones and tablets. Safari 26 ends fixed layers above its floating address bar and shows the bare page under it, so
    here the picture is a sticky part of the page, taller than any window. js/main.js keeps the page behind it in the picture's own lowest color. */
+/* The rule, from WebKit's LocalFrameView::fixedContainerEdges: a visible fixed or sticky box as wide as the window that lies over the
+   window's lowest pixels makes Safari paint a flat strip under its bar, unless the box is more than 1.05 windows tall. So on touch
+   screens every such box is taller (--more). At the top the same rule colors the status bar: #edge is there to be read. */
+#edge{display:none}
 @media (hover:none){
+ :root{--foot:#c7d7ea;--roof:#0a1e74}html{background:var(--foot);transition:none}html:not(.live){background:var(--roof)}
+ .live{--more:calc(10vh + 20px);--stay:26vh;--come:19vh} /* --stay, --come: words keep still while they go and while they arrive */
+ @supports(height:1svh){.live{--more:calc(110lvh - 100svh + 20px);--stay:26svh;--come:19svh}}
+ .live section:not(#install){height:calc(100vh*(1 + var(--hold)) + var(--more) + var(--stay));height:calc(100svh*(1 + var(--hold)) + var(--more) + var(--stay));margin-bottom:calc(55vh - var(--more) - var(--stay))}
+ .live section:not(.hero,#install){height:calc(100vh*(1 + var(--hold)) + var(--more) + var(--stay) + var(--come));height:calc(100svh*(1 + var(--hold)) + var(--more) + var(--stay) + var(--come));margin-top:calc(-1*var(--come));scroll-margin-top:calc(-1*var(--come))}
+ .live section:not(#install) .stage{height:calc(100vh + var(--more));height:calc(100svh + var(--more));border-bottom:var(--more) solid transparent}
+ .live #edge{display:block;position:fixed;inset:0 0 auto;height:14px;z-index:6;pointer-events:none;background:var(--roof);mask:linear-gradient(transparent,transparent)}
+ .live #pin::before{background-image:var(--poster),linear-gradient(#0a1e74,#1232a0 28%,#6f8ed0 45%,#b5cbea 60%,#cbd9ea 80%,#a9c1e4)} /* the colors of the first picture, for the moment before it arrives */
  .live body{position:relative}.live #world{position:absolute;overflow:clip}
  @supports(overflow:clip){#world>div{bottom:-300px}} /* so that it never lets go at the end of the page */
- #pin{position:sticky;inset:0 auto auto;width:100%;height:calc(100vh + 120px);height:calc(100lvh + 120px)}
+ #pin{background:var(--foot);position:sticky;inset:0 auto auto;width:100%;height:calc(100vh + 120px);height:calc(100lvh + 120px)}
  .live :is(#sky,#lines){height:100%}
- .live #pin::before{bottom:auto;height:100vh;height:100svh}
 }
 @media (min-aspect-ratio:1/1) and (min-width:900px){
  .rail{display:grid;position:fixed;right:14px;top:50%;translate:0 -50%;z-index:5;color:var(--now)}
@@ -110,6 +121,11 @@ html:not(.live) .shot.lens{display:none}
  .only-phone{display:block}.only-wide{display:none}
  #install .stage{padding-top:calc(236*var(--u) + max(0px,58px - 134*var(--u)) + 14px)}#install h2.on{top:calc(134*var(--u));left:calc(50% - 342*var(--u))}#install .say.on{margin-left:calc(50% - 342*var(--u))}
  .term{margin:calc(720*var(--u)) 16px 0;width:auto;padding:10px 16px 18px}pre{font-size:14px}
+ /* the first still goes on below the small window (1350x2440, the window's bottom at 1800), as the live picture does */
+ :root{--p:max(var(--u),100vw/1350,100vh/1800)}@supports(height:1svh){:root{--p:max(var(--u),100vw/1350,100svh/1800)}}
+ .live #pin::before,html:not(.live) .hero{background-size:calc(1350*var(--p)) calc(2440*var(--p))!important;background-position:50% calc(100vh - 1800*var(--p))!important}
+ @supports(height:1svh){.live #pin::before,html:not(.live) .hero{background-position:50% calc(100svh - 1800*var(--p))!important}}
+ @media (hover:none){@supports(height:1svh){html:not(.live) .hero{padding-bottom:calc(100lvh - 100svh + 70px)}}} /* so the next scene does not start under the address bar */
  html:not(.live){--sw:1350;--sh:1800}html:not(.live) section{--pic:var(--still-tall)}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
@@ -121,3 +137,9 @@ html:not(.live) .shot.lens{display:none}
  h2.on{font-size:clamp(34px,calc(var(--msize)*var(--u)),60px)}
 }
 @media (max-aspect-ratio:1/1) and (max-width:380px){.say p+p{font-size:14.5px;line-height:1.42;margin-top:.4em}section:not(.hero) .links{margin-top:.1em}.cmd h3{font-size:15px}.empty p,.pane p{padding:12px 16px}} /* the smallest phones, 553 px of page */
+/* a phone set to larger text, or an old small one: 320 wide. The words end above the art */
+@media (max-aspect-ratio:1/1) and (max-width:345px){
+ body{font-size:15px;line-height:1.42}h2.on,#install h2.on{font-size:clamp(30px,calc(var(--msize)*var(--u)),31px);top:54px}
+ section:not(.hero) .say.on{top:92px}.say p+p{font-size:14px;line-height:1.36;margin-top:.35em}section:not(.hero) .links{margin-top:0}section:not(.hero) .links a{padding:5px 0}
+ #install .say.on{top:auto;width:calc(100vw - 44px - 110*var(--u))}#install .stage{padding-top:92px}
+}

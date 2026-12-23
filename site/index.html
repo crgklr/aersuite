@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aer Suite</title>
+<meta name="description" content="Free Linux apps that get along with your Mac and Apple TV: play video on the TV, use your computer as its remote, and browse files in columns or side by side.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#14283a;--soft:#4d6273;--field:#e4f3fa;--line:#a9c9dc;--go:#9c2a20}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Alegreya Sans",Cantarell,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,"Trajan Pro",Georgia,serif;font-weight:700;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5.4vw,56px)}h2{font-size:clamp(27px,3.6vw,38px)}h3{font-size:22px}
+p{margin:.6em 0 0;max-width:62ch}a{color:var(--go)}
+.wrap{max-width:1160px;margin:auto;padding-inline:20px}
+section{padding-block:clamp(36px,6vw,76px)}
+.hero{background:linear-gradient(#0b3f98cc,#0b3f9800 130px),#0b46a8 url(hero.webp) 70% 0/cover no-repeat;color:#fff;padding:0;min-height:min(62vw,820px)}.hero h1,.hero .wrap>p{max-width:11.5em}.hero .wrap>p{max-width:25em}
+.hero .wrap{padding-top:22px}
+nav{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center;margin-bottom:clamp(30px,5vw,60px)}
+nav b{font:700 24px Cinzel,Georgia,serif;margin-right:auto}nav a{color:inherit;padding:10px 0}
+.hero p{font-size:20px}
+.hero .wrap{position:relative;z-index:1}
+.app{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:center;padding-block:clamp(22px,4vw,44px)}
+.app:nth-of-type(even) .pic{order:-1}
+.pic img{display:block;max-width:100%;max-height:520px;margin:auto;border-radius:12px;box-shadow:0 10px 34px #0003}
+.field{background:var(--field)}
+pre{overflow-x:auto;background:#123a5e;color:#f2f9fd;padding:16px 18px;border-radius:10px;font:14.5px/1.6 "Adwaita Mono",ui-monospace,monospace;margin:12px 0 0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:30px;margin-top:26px}
+kbd{font:inherit;font-size:.9em;border:1px solid var(--line);border-bottom-width:3px;border-radius:5px;padding:0 6px}
+footer{padding-block:30px 50px;color:var(--soft);font-size:15px}p code{font-size:.85em}footer code{overflow-wrap:anywhere}
+@media(max-width:760px){.hero{background:linear-gradient(#0f479f calc(100% - 520px),#0f479f00 calc(100% - 400px)),#0f479f url(hero.webp) 76% 100%/auto 520px no-repeat;padding-bottom:450px}.app{grid-template-columns:minmax(0,1fr)}.app:nth-of-type(even) .pic{order:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="hero">
+<div class="wrap">
+<nav><b>Aer Suite</b><a href="#apps">Apps</a><a href="#files">Files</a><a href="#install">Install</a><a href="https://github.com/aersuite">GitHub</a></nav>
+<h1>Linux that gets along with your Mac and Apple TV</h1>
+<p><i>Aer</i> is Latin for air. Send video to the TV, use your computer as its remote, and get the Mac's column view in your file manager. Free and open source.</p>
+</div>
+</header>
+<main>
+<section id="apps"><div class="wrap">
+<h2>For the Apple TV</h2>
+<div class="app"><div><h3>AerPlay</h3><p>Paste a link or open a video file, and it plays on your Apple TV. Ads, pop-ups, and redirects on the page are blocked, so all that reaches the TV is the video.</p><p><a href="https://github.com/aersuite/aerplay">AerPlay on GitHub</a></p></div><div class="pic"><img src="shots/aerplay.png" alt="The AerPlay window with a video ready to play"></div></div>
+<div class="app"><div><h3>AeRemote</h3><p>The Apple TV remote, on your desktop. Swipe on the touchpad, type with your real keyboard, and see what's playing. On GNOME it also sits in Quick Settings.</p><p><a href="https://github.com/aersuite/aeremote">AeRemote on GitHub</a></p></div><div class="pic"><img src="shots/aeremote.png" alt="The AeRemote window showing the touch surface and buttons"></div></div>
+</div></section>
+<section id="files" class="field"><div class="wrap">
+<h2>Aer Extensions for GNOME Files</h2>
+<p>Two additions to Files, also known as Nautilus. Install one or both.</p>
+<div class="app"><div><h3>Nautilus Pillars</h3><p>Column view, as in the Mac's Finder. Click through folders from left to right, with a preview and details of the file you pick. Press <kbd>Ctrl</kbd> <kbd>3</kbd>.</p></div><div class="pic"><img src="shots/pillars.png" alt="GNOME Files showing folders in columns with a file preview"></div></div>
+<div class="app"><div><h3>Nautilus Split</h3><p>Two folders side by side in one window, as in KDE's Dolphin. Press <kbd>F3</kbd> to open the second pane, and again to close it.</p></div><div class="pic"><img src="shots/split.png" alt="GNOME Files showing two folders side by side"></div></div>
+<pre>curl -fsSL https://aersuite.github.io/extensions.sh | bash</pre>
+<p>For just one, add <code>-s -- pillars</code> or <code>-s -- split</code> to the end. <a href="https://github.com/aersuite/aer-extensions">Read the script first</a> if you like.</p>
+</div></section>
+<section id="install"><div class="wrap">
+<h2>Install</h2>
+<p>Add the Aer repository once, and updates arrive with the rest of your system. Leave out any package you don't want.</p>
+<div class="two">
+<div><h3>Fedora 44</h3><pre>sudo curl -fsSL -o /etc/yum.repos.d/aer.repo https://aersuite.github.io/aer.repo
+sudo dnf install aerplay aeremote nautilus-pillars nautilus-split</pre></div>
+<div><h3>Ubuntu 26.04 and Debian 13</h3><pre>. /etc/os-release
+sudo install -d /etc/apt/keyrings
+sudo curl -fsSL -o /etc/apt/keyrings/aer.gpg https://aersuite.github.io/aer.gpg
+echo "deb [signed-by=/etc/apt/keyrings/aer.gpg] https://aersuite.github.io/deb/$ID$VERSION_ID ./" | sudo tee /etc/apt/sources.list.d/aer.list
+sudo apt update
+sudo apt install aerplay aeremote nautilus-pillars nautilus-split</pre></div>
+</div>
+<p>On another distribution, each app's GitHub page has an install script.</p>
+</div></section>
+<section class="field"><div class="wrap"><h2>Next: AerDrop</h2><p>AirDrop between Linux and Apple devices. It's in development and not ready to download.</p></div></section>
+</main>
+<footer><div class="wrap">GPL-3.0. Much of this code was written with AI assistance. Aer Suite is not affiliated with or endorsed by Apple. Apple TV, AirPlay, AirDrop, Finder, and Mac are trademarks of Apple Inc.<br>Package signing key: <code>@FPR@</code></div></footer>
+</body>
+</html>

@@ -38,7 +38,7 @@ writeFileSync(here('index.html'), `<!doctype html>
 <!-- Written by scripts/build.mjs from site/scenes.js. Edit those, not this. -->
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Aer Suite</title>
 <meta name="description" content="Free Linux apps that get along with your Mac and Apple TV: play video on the TV, use your computer as its remote, and browse files in columns or side by side.">
 <link rel="canonical" href="${URL_BASE}">
@@ -54,16 +54,17 @@ writeFileSync(here('index.html'), `<!doctype html>
 <meta property="og:image:alt" content="Aer Suite, beside a marble head of Venus above the clouds of Mount Olympus">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="${SCENES[0].ground}">
-<script>if(window.WebGL2RenderingContext&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/[?&]static/.test(location.search))document.documentElement.classList.add('live')</script>
+<script>if(window.WebGL2RenderingContext&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/[?&]static/.test(location.search))document.documentElement.classList.add('live','first')</script>
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="style.css">
+${[['-tall', '(max-aspect-ratio:1/1)'], ['-wide', '(min-aspect-ratio:8/5)'], ['', '(min-aspect-ratio:1001/1000) and (max-aspect-ratio:1599/1000)']].map(([s, m]) => `<link rel="preload" href="stills/olympus${s}.webp" as="image" media="${m}" fetchpriority="high">`).join('\n')}
 <link rel="preload" href="fonts/cinzel.woff2" as="font" type="font/woff2" crossorigin>
 ${['js/gl.js', 'js/lines.js', 'js/win.js', 'art/sizes.js', 'js/pose.js', 'js/shaders.js', 'scenes.js'].map(f => `<link rel="modulepreload" href="${f}">`).join('')}
 <script type="module" src="js/main.js"></script>
 </head>
 <body>
 <a class="skip" href="#install">Skip to install</a>
-<canvas id="sky" aria-hidden="true"></canvas><svg id="lines" aria-hidden="true"></svg><div id="win" aria-hidden="true"></div><svg id="suite" viewBox="-6.2 53.1 389.3 240.6" aria-hidden="true"><path ${shift} d="${script}"/></svg>
+<div id="world" aria-hidden="true"><div><div id="pin"><canvas id="sky"></canvas><svg id="lines"></svg><div id="win"></div><svg id="suite" viewBox="-6.2 53.1 389.3 240.6"><path ${shift} d="${script}"/></svg></div></div></div>
 <nav class="top" aria-label="Main"><a class="brand" href="#olympus" aria-label="Aer Suite">${logo}</a><a class="opt" href="#aerplay">Apps</a><a class="opt" href="#pillars">Files</a><a href="#install">Install</a><a href="https://github.com/crgklr/aersuite">GitHub</a></nav>
 <nav class="rail" aria-label="Scenes">${SCENES.map(s => `<a href="#${s.id}"><span>${s.name}</span></a>`).join('')}</nav>
 <main>

@@ -13,7 +13,7 @@ h3{font:600 1em/1.3 "Hanken Grotesk",sans-serif;margin:0}
 p{margin:.75em 0 0;text-wrap:pretty}a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1px}a:hover{text-decoration-thickness:2px}
 :focus-visible{outline:3px solid currentColor;outline-offset:4px;border-radius:3px}
 .skip{position:fixed;left:12px;top:-80px;background:#fdf6e3;color:#07134f;padding:10px 16px;z-index:9}.skip:focus{top:12px}
-#sky,#lines,#win,#suite{display:none}
+#world{display:none}
 nav.top{position:absolute;inset:0 0 auto;display:flex;align-items:center;gap:clamp(16px,2.4vw,34px);padding:10px max(20px,calc(50% - var(--FW)/2*var(--u) + 66*var(--u)));z-index:5;font-size:16px;font-weight:600;color:var(--now)}
 nav.top::before{content:"";position:absolute;inset:0 0 -22px;z-index:-1;background:var(--now-ground);mask:linear-gradient(#000 60%,transparent);opacity:0;transition:opacity .3s}
 nav.top.solid::before{opacity:.97}
@@ -59,18 +59,28 @@ html:not(.live) #install{background-image:linear-gradient(transparent 70%,var(--
 html:not(.live) footer{background:#00141c}
 html:not(.live) .shot.lens{display:none}
 /* live page */
-.live :is(#sky,#lines,#win,#suite){display:block;position:fixed;z-index:-1;opacity:0;transition:opacity .6s;pointer-events:none}
+.live #world{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none}#world>div,#pin{position:absolute;inset:0}
+.live :is(#sky,#lines,#win,#suite){position:absolute;opacity:0}.live.eased :is(#sky,#lines,#win,#suite){transition:opacity .6s} /* the first picture replaces its own still, so it does not fade */
 #lines{mask:linear-gradient(transparent 50px,#000 96px)}
 .live :is(#sky,#lines){inset:0;width:100%;height:100vh;height:100lvh}
-.live.ready :is(#sky,#lines,#win,#suite){opacity:1}.live.ready.dip :is(#sky,#lines,#win,#suite){opacity:0;transition-duration:.22s}
+.live.ready :is(#sky,#lines,#win,#suite){opacity:1}.live.ready.dip :is(#sky,#lines,#win,#suite){opacity:0;transition:opacity .22s}
 .live.landed #win{visibility:hidden}.live.landed .pane{visibility:hidden!important}
 #win{left:0;top:0;overflow:hidden;will-change:transform;color:#fdf6e3}.pane,.pane .in{position:absolute;inset:0;overflow:hidden}#win>i{position:absolute;background:#fffbf0}
 #suite{height:auto;overflow:visible;fill:#a9d3ff}
 .live .shot.main{opacity:0}
-.live::before{content:"";position:fixed;inset:0;z-index:-2;background:var(--poster,url(stills/olympus.webp)) 50% 100%/cover}.live.ready::before{visibility:hidden;transition:visibility 0s .7s}
+.live #pin::before{content:"";position:absolute;inset:0;background:var(--poster,url(stills/olympus.webp)) 50% 100%/cover}.live.ready #pin::before{visibility:hidden;transition:visibility 0s .7s}
 .live nav.top{position:fixed}.live .stage{opacity:var(--o,1)}
 .live section:not(#install){height:calc(100vh*(1 + var(--hold)));height:calc(100svh*(1 + var(--hold)));margin-bottom:55vh}
 .live section:not(#install) .stage{position:sticky;top:0}
+/* Phones and tablets. Safari 26 ends fixed layers above its floating address bar and shows the bare page under it, so
+   here the picture is a sticky part of the page, taller than any window. js/main.js keeps the page behind it in the picture's own lowest color. */
+@media (hover:none){
+ .live body{position:relative}.live #world{position:absolute;overflow:clip}
+ @supports(overflow:clip){#world>div{bottom:-300px}} /* so that it never lets go at the end of the page */
+ #pin{position:sticky;inset:0 auto auto;width:100%;height:calc(100vh + 120px);height:calc(100lvh + 120px)}
+ .live :is(#sky,#lines){height:100%}
+ .live #pin::before{bottom:auto;height:100vh;height:100svh}
+}
 @media (min-aspect-ratio:1/1) and (min-width:900px){
  .rail{display:grid;position:fixed;right:14px;top:50%;translate:0 -50%;z-index:5;color:var(--now)}
  .rail a{display:flex;justify-content:flex-end;align-items:center;gap:10px;min-height:26px;text-decoration:none;font-size:15px}
@@ -84,7 +94,7 @@ html:not(.live) .shot.lens{display:none}
  :root{--FW:780;--FH:1688;--u:min(calc(100vw/780),calc(100vh/1800))}
  @supports(height:1svh){:root{--u:min(calc(100vw/780),calc(100svh/1800))}}
  body{font-size:clamp(16px,calc(var(--u)*33),24px)}
- .live{--poster:url(stills/olympus-tall.webp)}nav.top a.opt{display:none}.brand svg{height:24px}
+ .live{--poster:url(stills/olympus-tall.webp)}html:not(.live) .brand{visibility:hidden}nav.top a.opt{display:none}.brand svg{height:24px}
  section{color:var(--ink-p,var(--ink))}.hero h1{color:inherit;font-size:1.1em}
  .on{left:calc(50% + (var(--mx) - 390)*var(--u));top:calc(100% - (1688 - var(--my))*var(--u));width:calc(var(--mw)*var(--u))}
  h2.on{top:calc(134*var(--u));left:calc(50% - 342*var(--u));font-size:calc(var(--msize)*var(--u));display:block!important;right:auto}h2.apart span+span{color:inherit}
@@ -97,7 +107,7 @@ html:not(.live) .shot.lens{display:none}
  html:not(.live){--sw:1350;--sh:1800}html:not(.live) section{--pic:var(--still-tall)}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
-@media print{#sky,#lines,#win,#suite,.rail{display:none!important}}
+@media print{#world,.rail{display:none!important}}
 /* narrow phones: words use the full width, whatever size the frame has */
 @media (max-aspect-ratio:1/1) and (max-width:560px){
  nav.top{padding-inline:22px}

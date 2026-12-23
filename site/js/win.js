@@ -16,8 +16,9 @@ export class Win {
   constructor(root, secs) {
     this.root = root; this.term = secs.at(-1).querySelector('.term');
     this.seam = document.createElement('i'); // the bright edge where one app takes over from the other
-    this.panes = SCENES.map((s, i) => { const v = secs[i].querySelector('.main .view'), p = document.createElement('div'); p.className = 'pane'; const box = p.appendChild(document.createElement('div')); box.className = 'in'; if (v) box.append(...[...v.childNodes].map(n => n.cloneNode(true))); for (const im of p.querySelectorAll('img')) im.removeAttribute('loading'); root.append(p); return p; }); root.append(this.seam);
+    this.panes = SCENES.map((s, i) => { const v = secs[i].querySelector('.main .view'), p = document.createElement('div'); p.className = 'pane'; const box = p.appendChild(document.createElement('div')); box.className = 'in'; if (v) box.append(...[...v.childNodes].map(n => n.cloneNode(true))); for (const im of p.querySelectorAll('img')) { im.removeAttribute('loading'); im._src = im.getAttribute('src'); im.removeAttribute('src'); } root.append(p); return p; }); root.append(this.seam);
   }
+  loadFor(i) { const im = this.panes[i].querySelector('img'); if (!im?._src) return; im.src = im._src; im._src = ''; return im.decode().catch(() => {}); } // not all at once: the first picture needs the line
   update(pos, F) {
     const { i, u = 0 } = pos, j = Math.min(i + 1, SCENES.length - 1), v = ease(u), last = SCENES.length - 1, st = this.root.style;
     const at = n => { const b = box(n, F); if (b) return b; const r = this.term.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; };

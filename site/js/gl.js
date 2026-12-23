@@ -1,10 +1,14 @@
 import { SCENES, DECKS } from '../scenes.js';
-import { LAYERS, file, place, camera, circle, scene, pc, pick, mix, mixv, smooth, clamp } from './pose.js';
+import { LAYERS, file, place, camera, circle, scene, pc, pick, mix, mixv, smooth, clamp, TOUCH } from './pose.js';
 import * as S from './shaders.js';
 
 const TIERS = [ // render scale cap, cloud scale, march steps
   { dpr: 1.5, cloud: .5, steps: 44 }, { dpr: 1.25, cloud: .4, steps: 36 },
   { dpr: 1, cloud: .34, steps: 28 }, { dpr: .8, cloud: .26, steps: 22 },
+];
+const TOUCH_TIERS = [ // small windows with sharp screens: more pixels, a coarser cloud
+  { dpr: 2.5, cloud: .3, steps: 30 }, { dpr: 2, cloud: .3, steps: 28 },
+  { dpr: 1.5, cloud: .34, steps: 26 }, { dpr: 1.25, cloud: .34, steps: 22 },
 ];
 const MAX_PX = 2.8e6, MAX_CLOUD_PX = 3.6e5, SPLIT = 6.9;
 const pack = (L, moon) => [...L.sky, ...L.cloud, ...L.stone, L.ramp, ...(L.screen || [0, 1, 0]), L.paper ?? 0,
@@ -14,7 +18,7 @@ export class Sky {
   constructor(canvas, { tier = 1, onLost } = {}) {
     const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
     if (!gl) throw new Error('no WebGL2');
-    Object.assign(this, { gl, canvas, tier, frame: 0, burst: 0, seed: 1, tex: new Map(), p: {}, pending: [] });
+    Object.assign(this, { gl, canvas, tier, T: TOUCH ? TOUCH_TIERS : TIERS, loading: 0, frame: 0, burst: 0, seed: 1, tex: new Map(), p: {}, pending: [] });
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.dead = true; onLost?.(); });
     gl.bindVertexArray(gl.createVertexArray());
     for (const [n, v, f] of [['noise', S.QUAD, S.NOISE], ['clouds', S.QUAD, S.CLOUDS], ['layer', S.LAYER_V, S.LAYER], ['comp', S.QUAD, S.COMP], ['final', S.QUAD, S.FINAL]]) this.compile(n, v, f);
@@ -33,7 +37,7 @@ export class Sky {
       for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name.replace('[0]', '')] = { l: gl.getUniformLocation(p, a.name), t: a.type, n: a.size }; }
       this.p[name] = { p, u };
     }
-    this.bakeNoise(this.tier > 1 ? 64 : 96); this.bakeDecks(); this.resize(); await this.load('art/luts.png', false);
+    this.bakeNoise(TOUCH || this.tier > 1 ? 64 : 96); this.bakeDecks(); this.resize(); await this.load('art/luts.png', false);
   }
   use(name, vals) {
     const gl = this.gl, { p, u } = this.p[name]; gl.useProgram(p); let unit = 0;
@@ -72,7 +76,7 @@ export class Sky {
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0); return { fb, tex, w, h };
   }
   resize() {
-    const T = TIERS[this.tier], cw = this.canvas.clientWidth || innerWidth, ch = this.canvas.clientHeight || innerHeight, gl = this.gl;
+    const T = this.T[this.tier], cw = this.canvas.clientWidth || innerWidth, ch = this.canvas.clientHeight || innerHeight, gl = this.gl;
     const s = Math.min(devicePixelRatio || 1, T.dpr, Math.sqrt(MAX_PX / (cw * ch)));
     const w = Math.max(1, Math.round(cw * s)), h = Math.max(1, Math.round(ch * s)), c = Math.min(T.cloud, Math.sqrt(MAX_CLOUD_PX / (w * h)));
     this.w = this.canvas.width = w; this.h = this.canvas.height = h; this.asp = w / h;
@@ -80,18 +84,18 @@ export class Sky {
     this.A = this.target(w, h); this.B = this.target(w, h); this.P = this.target(w, h); this.Q = this.target(w, h);
     const a = Math.round(w * c), b = Math.round(h * c); this.c0 = this.target(a, b); this.c1 = this.target(a, b); this.fresh = true;
   }
-  setTier(t) { this.tier = Math.min(TIERS.length - 1, t); this.resize(); }
-  get lowest() { return this.tier === TIERS.length - 1; }
+  setTier(t) { this.tier = Math.min(this.T.length - 1, t); this.resize(); }
+  get lowest() { return this.tier === this.T.length - 1; }
   load(src, mips = true) {
     if (this.tex.has(src)) return this.tex.get(src).done;
-    const e = { t: null }; this.tex.set(src, e); const im = new Image(); im.src = src;
+    const e = { t: null }; this.tex.set(src, e); const im = new Image(); im.src = src; this.loading++;
     return e.done = im.decode().then(() => {
       if (this.dead) return; const gl = this.gl, t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); let from = im;
       if (src.endsWith('.svg')) { from = document.createElement('canvas'); const k = 1400 / im.naturalWidth; from.width = 1400; from.height = im.naturalHeight * k; from.getContext('2d').drawImage(im, 0, 0, from.width, from.height); }
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, mips); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, from);
       if (mips) gl.generateMipmap(gl.TEXTURE_2D); this.params(mips ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
       Object.assign(e, { t, ar: im.naturalWidth / im.naturalHeight });
-    }).catch(err => console.warn('art missing:', src, String(err)));
+    }).catch(err => console.warn('art missing:', src, String(err))).finally(() => this.loading--);
   }
   loadFor(i) { return Promise.all(LAYERS.filter(l => l.scene === i).map(l => this.load(file(l)))); }
   keep(i) { // scenes far away give their memory back; the browser still has the files
@@ -132,7 +136,7 @@ export class Sky {
     [this.c0, this.c1] = [this.c1, this.c0]; gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, this.c0.fb); gl.viewport(0, 0, this.c0.w, this.c0.h);
     this.use('clouds', { ...common, uDeck: this.deck, uPrev: this.c1.tex, uDeckR: this.deckR, uSplit: SPLIT, uCover: mix(a.thin, b.thin, v) + (pos.i < 4 ? .5 * hump : 0), // the tide and the lava do the covering themselves
       uClear: mix(a.clear, b.clear, v) * (1 - .7 * hump ** 1.6), uVeil: 0,
-      uBlend: this.fresh ? 1 : blend, uFrame: blend < 1 ? this.frame % 64 : 0, uSteps: TIERS[this.tier].steps });
+      uBlend: this.fresh ? 1 : blend, uFrame: blend < 1 ? this.frame % 64 : 0, uSteps: this.T[this.tier].steps });
     this.tri(); this.fresh = false;
     const P = clamp((u - .1) / .58);
     if (P < 1) this.stage(this.A, pos.i, pos, F, t, water); if (P > 0) this.stage(this.B, j, pos, F, t, water);
@@ -140,7 +144,7 @@ export class Sky {
     const half = s => s.halves ? pc(F, pick(s.halves, F.phone).x, 0)[0] : -999, look = s => pick(s.look, F.phone), left = s => pack((s.halves || s).look), c = circle(pos, F), [cx, cy] = pc(F, c[0], c[1]);
     const calm = s => { const q = pc(F, s.calm[0], s.calm[1]); return [...q, s.calm[2] * F.k, s.calm[3] * F.k]; }, late = u > .5;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.w, this.h);
-    this.use('final', { ...common, uA: this.A.tex, uB: this.B.tex, uPhoto: this.P.tex, uPhotoB: this.Q.tex, uPhotoOn: [a.photo ? 1 : 0, b.photo ? 1 : 0], uScrim: [look(a).scrim || 0, look(b).scrim || 0], uTopS: [a, b].map(s => s.photo ? s.look.top || 0 : 1), uFrom: pc(F, b.circle[0], b.circle[1]), uHalfTop: F.phone && (a.halves || b.halves) ? pc(F, 0, pick((a.halves || b.halves), true).top)[1] : 999, uLut: this.tex.get('art/luts.png').t, uP: P, uHalfA: half(a), uHalfB: half(b), uBurst: this.burst, uSeed: this.seed, uSea: a.look.sea || b.look.sea ? 1 : 0,
+    this.use('final', { ...common, uA: this.A.tex, uB: this.B.tex, uPhoto: this.P.tex, uPhotoB: this.Q.tex, uPhotoOn: [a.photo ? 1 : 0, b.photo ? 1 : 0], uScrim: [look(a).scrim || 0, look(b).scrim || 0], uTopS: [a, b].map(s => s.photo ? look(s).top || 0 : 1), uFrom: pc(F, b.circle[0], b.circle[1]), uHalfTop: F.phone && (a.halves || b.halves) ? pc(F, 0, pick((a.halves || b.halves), true).top)[1] : 999, uLut: this.tex.get('art/luts.png').t, uP: P, uHalfA: half(a), uHalfB: half(b), uBurst: this.burst, uSeed: this.seed, uSea: a.look.sea || b.look.sea ? 1 : 0,
       uText: late ? smooth(.55, .9, u) * .92 : (1 - smooth(.05, .4, u)) * .92, uCalm: calm(late ? b : a), uOver: F.phone ? 1 : 0, uOpen: a.open ? pc(F, 0, a.open)[1] : 99, uMode: u ? [4, 1, 5, 3, 6, 7, 0][pos.i] : 0, uRad: c[2] * F.k, uDisc: [cx, cy, Math.max(.01, c[2] * F.k * .618), 1],
       uL: [...pack(look(a), a.moon), ...left(a), ...pack(look(b), b.moon), ...left(b)] });
     this.tri();

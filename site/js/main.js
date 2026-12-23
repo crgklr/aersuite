@@ -2,13 +2,16 @@ import { SCENES } from '../scenes.js';
 import { Sky } from './gl.js';
 import { Lines } from './lines.js';
 import { Win } from './win.js';
-import { PHONE, frame, pc, scene, clamp, ease } from './pose.js';
+import { PHONE, TOUCH, frame, scene, clamp, ease, mixv } from './pose.js';
 
 const root = document.documentElement, $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const query = new URLSearchParams(location.search), debug = query.has('hold'); // ?hold: draws only when told to, for screenshots
 const secs = SCENES.map(s => document.getElementById(s.id)), stages = secs.map(s => $('.stage', s)), last = secs.length - 1;
-const rail = $$('.rail a'), nav = $('nav.top'), suite = $('#suite');
+const rail = $$('.rail a'), nav = $('nav.top'), suite = $('#suite'), pin = $('#pin'), theme = $('meta[name=theme-color]');
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+// What shows where the picture ends: under a phone browser's address bar, and when the page is pulled past its end.
+const behind = c => { if (TOUCH && behind.now !== c) { behind.now = c; root.style.background = pin.style.background = c; } };
 
 for (const b of $$('.cmd button')) {
   b.hidden = false;
@@ -38,21 +41,22 @@ function locate(y) {
   const u = (y - b) / (stops[i + 1][0] - b); return { i, u, p: i + u };
 }
 
-let dipT = -1e4, seen = 0, cur = 0, lastP = -1, burstT = -1e4, sway = 0, swayTo = 0, lastMove = 0, prev = 0, skip = false, times = [], strikes = 0, near = -1, t0 = 0;
+let dipT = -1e4, seen = 0, cur = 0, lastP = -1, burstT = -1e4, sway = 0, swayTo = 0, lastMove = 0, prev = 0, skip = false, times = [], strikes = 0, stepped = 0, settled = false, near = -1, t0 = 0;
 
 function page(pos) { // the HTML that follows the picture
   const at = Math.floor(pos.p + .4);
   if (at !== near) {
     near = at; const s = scene(at, F); rail.forEach((a, k) => k === at ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
     root.style.setProperty('--now', s.navInk ? s.navInk : s.ink); root.style.setProperty('--now-suite', s.suite); root.style.setProperty('--now-ground', s.ground); root.classList.toggle('first', at === 0);
-    for (const k of [at, at + 1, at - 1]) if (SCENES[k]) { sky.loadFor(k); lines.loadFor(k); }
-    sky.keep(at);
+    for (const k of [at, at + 1, at - 1]) if (SCENES[k]) { sky.loadFor(k); lines.loadFor(k); win.loadFor(k); }
+    sky.keep(at); theme.content = s.ground;
   }
   nav.classList.toggle('solid', pos.i === last ? scrollY > stops[last][0] + 30 : pos.u > .02 && pos.u < .98); // its own ground while the picture changes
   for (let i = 0; i < secs.length; i++) { // words leave before the change and arrive after it
     const o = i === pos.i ? (pos.u ? 1 - clamp((pos.u - .03) / .2) : 1) : i === pos.i + 1 && pos.u ? clamp((pos.u - .72) / .24) : 0;
     if (stages[i]._o !== o) { stages[i]._o = o; stages[i].style.setProperty('--o', o.toFixed(3)); stages[i].style.visibility = o ? '' : 'hidden'; }
   }
+  const foot = k => hex(scene(Math.min(k, last), F).foot || SCENES[Math.min(k, last)].ground); behind(`rgb(${mixv(foot(pos.i), foot(pos.i + 1), Math.round(clamp(((pos.u || 0) - .1) / .5) * 20) / 20).map(Math.round)})`);
   const v = pos.i ? 1 : pos.u || 0, l = scene(0, F).layers.find(l => /logo/.test(l.src)), q = F.phone ? l.phone : l; // "Suite" is written in the script on top, and un-writes itself first
   suite.style.visibility = v < .4 ? '' : 'hidden';
   if (v < .4) { const y = (q.top ? 0 : F.y0) + (q.at[1] - 300 * ease(v)) * F.u; suite.style.cssText = `left:${F.x0 + q.at[0] * F.u}px;top:${y}px;width:${l.size[0] * q.at[2] * F.u}px;height:${l.size[1] * q.at[2] * F.u}px;clip-path:inset(-20% ${(clamp((v - .02) / .3) * 78).toFixed(1)}% -20% -5%)`; }
@@ -63,13 +67,13 @@ function draw(now, moving) {
   const mark = p => Math.floor(p + .3); // two or three bands slip as the next scene settles: at most once a second, gone in a fifth of one
   if (lastP >= 0 && mark(pos.p) !== mark(lastP) && now - burstT > 1000 && mark(pos.p) < last) { burstT = now; sky.seed = 1 + Math.floor(Math.random() * 900); } lastP = pos.p;
   sky.burst = Math.max(0, 1 - (now - burstT) / 200);
-  lines.update(pos, F, clamp((now - t0) / 1900));
-  sky.render(pos, { time: now / 1000, blend: moving ? .55 : .12, sway, F });
+  lines.update(pos, F);
+  sky.render(pos, { time: 40 + (now - t0) / 1000, blend: moving ? .55 : .12, sway, F });
 }
 function tick(now) {
   raf = requestAnimationFrame(tick);
   const dt = Math.min(100, now - prev), target = scrollY, gap = locate(target).p - locate(cur).p;
-  if (Math.abs(gap) > 1.35 && now - dipT > 900) { dipT = now; root.classList.add('dip'); root.style.background = SCENES[Math.round(locate(target).p)].ground; } // a long jump (menu links): dissolve once instead of racing through every scene
+  if (Math.abs(gap) > 1.35 && now - dipT > 900) { dipT = now; root.classList.add('dip', 'eased'); const g = SCENES[Math.round(locate(target).p)].ground; behind(g); root.style.background = g; } // a long jump (menu links): dissolve once instead of racing through every scene
   if (now - dipT < 900) {
     if (now - dipT > 240 && (Math.abs(target - seen) < 2 || now - dipT > 850)) { cur = target; lastP = -1; sky.fresh = true; root.classList.remove('dip'); dipT = -1e4; }
     seen = target; if (dipT > 0) return;
@@ -77,25 +81,28 @@ function tick(now) {
   const i0 = Math.min(locate(cur).i, stops.length - 2), cap = (stops[i0 + 1][0] - stops[i0][0]) * 2 * dt / 1000; // never faster than two scenes a second
   cur += clamp((target - cur) * (1 - Math.exp(-dt / 95)), -cap, cap); if (Math.abs(target - cur) < .4) cur = target;
   sway += (swayTo - sway) * (1 - Math.exp(-dt / 400));
-  if (cur !== target || now - burstT < 250 || now - t0 < 2000 || Math.abs(swayTo - sway) > .002) lastMove = now;
+  if (cur !== target || now - burstT < 250 || now - t0 < 1000 || Math.abs(swayTo - sway) > .002) lastMove = now;
   const moving = now - lastMove < 250;
   if (!moving && (skip = !skip)) return; // half rate while nobody is scrolling
   prev = now; draw(now, cur !== target);
-  // The median ignores hiccups from loading art; two slow seconds in a row step quality down.
-  if (moving && times.push(dt) === 50) {
+  // Two slow seconds in a row step quality down. Loading does not count. If a step down brings nothing, the machine is not
+  // the limit (a phone saving power draws 30 pictures a second whatever they cost), so the sharp picture comes back and stays.
+  if (sky.loading || now - t0 < 2500) times = [];
+  else if (moving && times.push(dt) === 50) {
     const mid = times.sort((a, b) => a - b)[25]; times = []; strikes = mid > 20 ? strikes + 1 : 0;
-    if (strikes > 1) { strikes = 0; if (!sky.lowest) sky.setTier(sky.tier + 1); else if (mid > 45) goStatic('slow'); }
+    if (stepped) { if (mid > stepped * .85 && mid < 45) { sky.setTier(sky.tier - 1); settled = true; } stepped = strikes = 0; }
+    if (strikes > 1) { strikes = 0; if (!sky.lowest && !settled) { stepped = mid; sky.setTier(sky.tier + 1); } else if (mid > 45) goStatic('slow'); }
   }
 }
 
 async function start() {
   if (!root.classList.contains('live')) return;
   try {
-    sky = new Sky($('#sky'), { tier: +(query.get('tier') ?? (PHONE.matches || navigator.deviceMemory <= 4 ? 2 : 1)), onLost: () => goStatic('context lost') });
-    lines = new Lines($('#lines')); win = new Win($('#win'), secs); measure();  cur = scrollY; const k = Math.round(locate(cur).p); await sky.ready(); await Promise.all([sky.loadFor(k), lines.loadFor(k)]);
+    sky = new Sky($('#sky'), { tier: +(query.get('tier') ?? (!TOUCH && (PHONE.matches || navigator.deviceMemory <= 4) ? 2 : 1)), onLost: () => goStatic('context lost') });
+    lines = new Lines($('#lines')); win = new Win($('#win'), secs); measure();  cur = scrollY; const k = Math.round(locate(cur).p); await sky.ready(); await Promise.all([sky.loadFor(k), lines.loadFor(k), win.loadFor(k), document.fonts?.ready]); measure();
   } catch (e) { console.warn(e); return goStatic('no WebGL'); }
-  let w = innerWidth, h = innerHeight;
-  addEventListener('resize', () => { if (root.classList.contains('live') && (innerWidth !== w || Math.abs(innerHeight - h) > 130)) { w = innerWidth; h = innerHeight; sky.resize(); near = -1; measure(); } });
+  const canvas = $('#sky'), size = () => [canvas.clientWidth, canvas.clientHeight, stages[0].offsetHeight, PHONE.matches].join(); let was = size();
+  addEventListener('resize', () => { if (root.classList.contains('live') && size() !== was) { was = size(); sky.resize(); near = -1; measure(); if (!debug) draw(performance.now(), false); } }); // an address bar that comes and goes changes none of these
   document.fonts?.ready.then(measure); addEventListener('load', measure); new ResizeObserver(measure).observe($('main'));
   if (matchMedia('(hover: hover)').matches) addEventListener('pointermove', e => { swayTo = (e.clientX / innerWidth - .5) * .22; }, { passive: true });
   window.AER = { sky, lines, win, measure, locate, stops: () => stops, pos: () => locate(cur).p,

@@ -7,7 +7,7 @@ export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export const smooth = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 export const ease = u => u * u * u * (u * (u * 6 - 15) + 10);
 export const pick = (o, phone) => phone && o.phone ? { ...o, ...o.phone } : o;
-export const PHONE = matchMedia('(max-aspect-ratio: 1/1)');
+export const PHONE = matchMedia('(max-aspect-ratio: 1/1)'), TOUCH = matchMedia('(hover: none)').matches;
 
 // The art director's frame on this screen: u = CSS pixels per frame pixel. Same formula as --u in style.css.
 export function frame(stageH, canvasH, width) {

@@ -1,6 +1,7 @@
 // node scripts/build.mjs: writes the words and product pictures in scenes.js into index.html as plain HTML.
 import { writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { SCENES, FOOTER, CREDITS } from '../site/scenes.js';
+const URL_BASE = 'https://crgklr.github.io/aersuite/';
 const here = f => new URL('../site/' + f, import.meta.url), r = v => +v.toFixed(5);
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const vars = o => Object.entries(o).map(([k, x]) => `--${k}:${x}`).join(';');
@@ -40,6 +41,18 @@ writeFileSync(here('index.html'), `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aer Suite</title>
 <meta name="description" content="Free Linux apps that get along with your Mac and Apple TV: play video on the TV, use your computer as its remote, and browse files in columns or side by side.">
+<link rel="canonical" href="${URL_BASE}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Aer Suite">
+<meta property="og:title" content="Aer Suite">
+<meta property="og:description" content="Free Linux apps that get along with Macs and Apple TV.">
+<meta property="og:url" content="${URL_BASE}">
+<meta property="og:image" content="${URL_BASE}share.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Aer Suite, beside a marble head of Venus above the clouds of Mount Olympus">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="${SCENES[0].ground}">
 <script>if(window.WebGL2RenderingContext&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/[?&]static/.test(location.search))document.documentElement.classList.add('live')</script>
 <link rel="icon" href="icon.svg">

@@ -24,7 +24,7 @@
 // PEEKS are smaller pictures beside it, same fields.
 
 const COBALT = '#0F36C4', NAVY = '#07134F', CREAM = '#FFFBF0';
-const GH = 'https://github.com/aersuite', FILES = { kind: 'files', size: [2780, 1620] };
+const GH = 'https://github.com/crgklr', FILES = { kind: 'files', size: [2780, 1620] };
 const LENS = { src: 'art/lens.webp', size: [1125, 975] }; // the hero picture developed the other way; frame x 700..1600, y 120..900
 const AERPLAY = { src: 'shots/aerplay.webp', size: [2340, 1620], kind: 'card' };
 
@@ -125,15 +125,15 @@ export const SCENES = [
       title: 'Install', head: [66, 82, 104], at: [70, 216, 400], phone: { at: [52, 236, 440] },
       body: ['Add the Aer repository once, and updates arrive with the rest of your system. Leave out any package you don’t want.'],
       commands: [ // word for word from the current site
-        { title: 'Fedora 44', code: `sudo curl -fsSL -o /etc/yum.repos.d/aer.repo https://aersuite.github.io/aer.repo
+        { title: 'Fedora 44', code: `sudo curl -fsSL -o /etc/yum.repos.d/aer.repo https://crgklr.github.io/aersuite/aer.repo
 sudo dnf install aerplay aeremote nautilus-pillars nautilus-split` },
         { title: 'Ubuntu 26.04 and Debian 13', code: `. /etc/os-release
 sudo install -d /etc/apt/keyrings
-sudo curl -fsSL -o /etc/apt/keyrings/aer.gpg https://aersuite.github.io/aer.gpg
-echo "deb [signed-by=/etc/apt/keyrings/aer.gpg] https://aersuite.github.io/deb/$ID$VERSION_ID ./" | sudo tee /etc/apt/sources.list.d/aer.list
+sudo curl -fsSL -o /etc/apt/keyrings/aer.gpg https://crgklr.github.io/aersuite/aer.gpg
+echo "deb [signed-by=/etc/apt/keyrings/aer.gpg] https://crgklr.github.io/aersuite/deb/$ID$VERSION_ID ./" | sudo tee /etc/apt/sources.list.d/aer.list
 sudo apt update
 sudo apt install aerplay aeremote nautilus-pillars nautilus-split` },
-        { title: 'Only the GNOME Files extensions', code: `curl -fsSL https://aersuite.github.io/extensions.sh | bash`,
+        { title: 'Only the GNOME Files extensions', code: `curl -fsSL https://crgklr.github.io/aersuite/extensions.sh | bash`,
           note: `For just one, add <code>-s -- pillars</code> or <code>-s -- split</code> to the end. <a href="${GH}/aer-extensions">Read the script first</a> if you like.` },
       ],
       after: 'On another distribution, each app’s GitHub page has an install script.',

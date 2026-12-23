@@ -51,7 +51,7 @@ ${['js/gl.js', 'js/lines.js', 'js/win.js', 'art/sizes.js', 'js/pose.js', 'js/sha
 <body>
 <a class="skip" href="#install">Skip to install</a>
 <canvas id="sky" aria-hidden="true"></canvas><svg id="lines" aria-hidden="true"></svg><div id="win" aria-hidden="true"></div><svg id="suite" viewBox="-6.2 53.1 389.3 240.6" aria-hidden="true"><path ${shift} d="${script}"/></svg>
-<nav class="top" aria-label="Main"><a class="brand" href="#olympus" aria-label="Aer Suite">${logo}</a><a class="opt" href="#aerplay">Apps</a><a class="opt" href="#pillars">Files</a><a href="#install">Install</a><a href="https://github.com/aersuite">GitHub</a></nav>
+<nav class="top" aria-label="Main"><a class="brand" href="#olympus" aria-label="Aer Suite">${logo}</a><a class="opt" href="#aerplay">Apps</a><a class="opt" href="#pillars">Files</a><a href="#install">Install</a><a href="https://github.com/crgklr/aersuite">GitHub</a></nav>
 <nav class="rail" aria-label="Scenes">${SCENES.map(s => `<a href="#${s.id}"><span>${s.name}</span></a>`).join('')}</nav>
 <main>
 ${SCENES.map(section).join('\n')}

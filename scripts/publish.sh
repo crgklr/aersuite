@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds aersuite.github.io into build/: the website, and signed dnf and apt
+# Builds the website into build/: the website, and signed dnf and apt
 # repositories made from the newest release of each app. Rebuilt from the
 # releases every time, so no packages are kept in git.
 #
@@ -9,8 +9,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-org=${ORG:-aersuite}
-url=${SITE_URL:-https://$org.github.io}
+org=${ORG:-crgklr}
+url=${SITE_URL:-https://$org.github.io/aersuite}
 repos=(aerplay aeremote aer-extensions)
 debs=(debian13 ubuntu26.04)
 out=build

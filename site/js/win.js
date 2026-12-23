@@ -1,7 +1,7 @@
 // The window that never leaves the page: lens, television, remote, Files, two panes, an empty place, terminal.
 // Ordinary HTML, so screenshots stay sharp. Nothing drawn on the canvas can touch it.
 import { SCENES } from '../scenes.js';
-import { box, clamp, ease, mix, mixv, pick, smooth } from './pose.js';
+import { TOUCH, box, clamp, ease, mix, mixv, pick, smooth } from './pose.js';
 const C = h => [1, 3, 5, 7].map(i => h.length > i ? parseInt(h.slice(i, i + 2), 16) : 255), css = c => `rgb(${c.slice(0, 3).map(Math.round).join(' ')} / ${(c[3] / 255).toFixed(3)})`;
 // frame: thickness around the picture. r: corner radius. Both in frame pixels.
 const KIND = {
@@ -16,9 +16,9 @@ export class Win {
   constructor(root, secs) {
     this.root = root; this.term = secs.at(-1).querySelector('.term');
     this.seam = document.createElement('i'); // the bright edge where one app takes over from the other
-    this.panes = SCENES.map((s, i) => { const v = secs[i].querySelector('.main .view'), p = document.createElement('div'); p.className = 'pane'; const box = p.appendChild(document.createElement('div')); box.className = 'in'; if (v) box.append(...[...v.childNodes].map(n => n.cloneNode(true))); for (const im of p.querySelectorAll('img')) { im.removeAttribute('loading'); im._src = im.getAttribute('src'); im.removeAttribute('src'); } root.append(p); return p; }); root.append(this.seam);
+    this.panes = SCENES.map((s, i) => { const v = secs[i].querySelector('.main .view'), p = document.createElement('div'); p.className = 'pane'; const box = p.appendChild(document.createElement('div')); box.className = 'in'; if (v) box.append(...[...v.childNodes].map(n => n.cloneNode(true))); for (const im of p.querySelectorAll('img')) { im.removeAttribute('loading'); if (TOUCH) { im._src = im.getAttribute('src'); im.removeAttribute('src'); } } root.append(p); return p; }); root.append(this.seam);
   }
-  loadFor(i) { const im = this.panes[i].querySelector('img'); if (!im?._src) return; im.src = im._src; im._src = ''; return im.decode().catch(() => {}); } // not all at once: the first picture needs the line
+  loadFor(i) { const im = this.panes[i].querySelector('img'); if (!im?._src) return; im.src = im._src; im._src = ''; return im.decode().catch(() => {}); } // phones: not all at once, the first picture needs the line
   update(pos, F) {
     const { i, u = 0 } = pos, j = Math.min(i + 1, SCENES.length - 1), v = ease(u), last = SCENES.length - 1, st = this.root.style;
     const at = n => { const b = box(n, F); if (b) return b; const r = this.term.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; };

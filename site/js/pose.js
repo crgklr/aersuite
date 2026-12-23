@@ -19,25 +19,28 @@ export const px = (F, x, y, top) => [F.x0 + x * F.u, (top ? 0 : F.y0) + y * F.u]
 export const pc = (F, x, y, top) => { const p = px(F, x, y, top); return [(p[0] - F.W / 2) / F.H * 100, 50 - p[1] / F.H * 100]; }; // -> % of height from the middle, y up
 export const scene = (i, F) => pick(SCENES[i], F.phone);
 
-// ex: how far the window reaches past the frame, each side. Phones load the small file of a layer that has one.
+// tall: a picture composed for phones, TALL units wide and high. ex: how far the window reaches past the frame, each side. Phones load the small file of a layer that has one.
 export const file = l => l.small && PHONE.matches ? l.src.replace(/(?=\.\w+$)/, '-s') : l.src;
-export const LAYERS = SCENES.flatMap((s, scene) => s.layers.map((l, k) => ({ ...l, k, scene, size: l.size ? { x: 0, y: 0, w: l.size[0], h: l.size[1], full: l.size[0] } : SIZES[l.src.replace(/^.*\/|\.\w+$/g, '')] })));
-const twin = (l, d) => l.key && LAYERS.find(o => o.scene === l.scene + d && o.key === l.key);
+export const TALL = [1360, 2272];
+const list = phone => SCENES.flatMap((s, scene) => s.layers.filter(l => !l.only || (l.only === 'phone') === phone).map(l => pick(l, phone)).map((l, k) => ({ ...l, k, scene, size: l.size ? { x: 0, y: 0, w: l.size[0], h: l.size[1], full: l.size[0] } : SIZES[l.src.replace(/^.*\/|\.\w+$/g, '')] })));
+const both = { wide: list(false), phone: list(true) };
+export const layers = phone => phone ? both.phone : both.wide;
+const twin = (l, d, F) => l.key && layers(F.phone).find(o => o.scene === l.scene + d && o.key === l.key);
 
 // -> { x, y } middle and { w, h } size, in % of window height
 export function place(l, pos, F) {
   const o = pick(l, F.phone), u = pos.u || 0, v = ease(u), here = pos.i === l.scene;
   if (l.kind === 'sky' && !l.wide) { // fills the window with room to spare, and slides at the pace of the far sky
-    const w = Math.max(F.asp * 104, 160 * F.k * 10, 160), h = w * 1300 / 1600, drift = twin(l, here ? 1 : -1) ? 0 : here ? 9 * v : -9 * (1 - v);
+    const w = Math.max(F.asp * 104, 160 * F.k * 10, 160), h = w * 1300 / 1600, drift = twin(l, here ? 1 : -1, F) ? 0 : here ? 9 * v : -9 * (1 - v);
     return { x: -(o.shift || 0) * F.k * .4, y: -2 + drift + (here ? 1.2 * (pos.hold ?? 1) : 0), w, h };
   }
-  let at = o.at, dx = 0, dy = 0; const t = u ? twin(l, here ? 1 : -1) : null;
+  let at = o.at, dx = 0, dy = 0; const t = u ? twin(l, here ? 1 : -1, F) : null;
   if (t) at = mixv(at, pick(t, F.phone).at, here ? v : 1 - v);
   else if (here) [dx, dy] = (o.out || [0, -190]).map(d => d * v); else [dx, dy] = (o.into || [0, 240]).map(d => d * (1 - v));
   let [x, y, s] = at; const z = l.size, g = o.grow;
   if (l.edge === 'l') x -= F.ex; // its cut side stays at the window's edge
   if (g) { const X = x + g[0] * s, Y = y + g[1] * s, q = grow(F, X); x = X - g[0] * s * q; y = Y - g[1] * s * q; s *= q; } // or it grows from one point until it reaches it
-  if (l.wide) { const [a, b] = pc(F, x + dx + 800 * s, y + dy + 500 * s, o.top); return { x: a, y: b, w: 1600 * s * F.k, h: 1000 * s * F.k }; }
+  if (l.wide) { const [W, H] = l.tall ? TALL : [1600, 1000], [a, b] = pc(F, x + dx + W / 2 * s, y + dy + H / 2 * s, o.top); return { x: a, y: b, w: W * s * F.k, h: H * s * F.k }; }
   const X = x + s * (l.flip ? z.full - z.x - z.w : z.x) + dx, Y = y + s * z.y + dy, [a, b] = pc(F, X + s * z.w / 2, Y + s * z.h / 2, o.top);
   return { x: a, y: b, w: s * z.w * F.k, h: s * z.h * F.k };
 }

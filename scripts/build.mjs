@@ -12,7 +12,7 @@ const shot = (s, main) => {
   for (const q of [c, m]) if (Math.min(...q) < 0 || q[0] + q[2] > 1.0001 || q[1] + q[3] > 1.0001) throw new Error(`${s.src}: the crop leaves the picture`);
   if (!existsSync(here(s.src))) console.warn('MISSING', s.src);
   const tv = s.kind === 'tv', style = vars({ x, y, w, mx, my, mw, ar: tv ? r(w / ((w - 14) * 9 / 16 + 14)) : r(c[2] * W / (c[3] * H)), mar: tv ? r(mw / ((mw - 14) * 9 / 16 + 14)) : r(m[2] * W / (m[3] * H)), cx: c[0], cy: c[1], cw: c[2], ch: c[3], mcx: m[0], mcy: m[1], mcw: m[2], mch: m[3] });
-  const img = `<img src="${s.src}" width="${W}" height="${H}" alt="${esc(s.alt || '')}" loading="lazy" decoding="async">`;
+  const img = `<img src="${s.src}" width="${W}" height="${H}" alt="${esc(s.alt || '')}" loading="lazy" fetchpriority="low" decoding="async">`;
   return `<figure class="${cls}" style="${style}">${s.alt ? `<a class="view" href="${s.src}" aria-label="${esc(s.alt)}. Open the whole picture">${img}</a>` : `<div class="view">${img}</div>`}</figure>`;
 };
 const section = (s, i) => {
@@ -26,7 +26,7 @@ ${c.h1 ? `<h1 id="t-${s.id}">${esc(c.title)}</h1>\n` : ''}${c.body.map(b => `<p>
 <div class="line"><pre tabindex="0"><code>${esc(k.code).replaceAll('&quot;', '"')}</code></pre></div>${k.note ? `<p class="note">${k.note}</p>` : ''}</div>`).join('')}
 <p class="after">${c.after}</p>
 </div>` : '';
-  return `<section id="${s.id}"${i ? '' : ' class="hero"'} aria-labelledby="t-${s.id}" style="--hold:${s.hold === 'flow' ? 0 : s.hold};--ink:${s.ink};${s.phone?.ink ? `--ink-p:${s.phone.ink};` : ''}--head:${s.head};--ground:${s.ground};--still:url(stills/${s.id}.webp);--still-wide:url(stills/${s.id}-wide.webp);--still-tall:url(stills/${s.id}-tall.webp)">
+  return `<section id="${s.id}"${i ? '' : ' class="hero"'} aria-labelledby="t-${s.id}" style="--hold:${s.hold === 'flow' ? 0 : s.hold};--ink:${s.ink};${s.phone?.ink ? `--ink-p:${s.phone.ink};` : ''}${s.phone?.head ? `--head-p:${s.phone.head};` : ''}--head:${s.head};--ground:${s.ground};--still:url(stills/${s.id}.webp);--still-wide:url(stills/${s.id}-wide.webp);--still-tall:url(stills/${s.id}-tall.webp)">
 <div class="stage">
 ${head}${say}${s.win.kind === 'term' ? '' : '\n' + shot(s.win, true)}${(s.peeks || []).map(q => '\n' + shot(q)).join('')}${term}</div>
 </section>`; };

@@ -53,7 +53,7 @@ function page(pos) { // the HTML that follows the picture
   }
   nav.classList.toggle('solid', pos.i === last ? scrollY > stops[last][0] + 30 : pos.u > .02 && pos.u < .98); // its own ground while the picture changes
   for (let i = 0; i < secs.length; i++) { // words leave before the change and arrive after it
-    const o = i === pos.i ? (pos.u ? 1 - clamp((pos.u - .03) / .2) : 1) : i === pos.i + 1 && pos.u ? clamp((pos.u - .72) / .24) : 0;
+    const o = i === pos.i ? (pos.u ? 1 - clamp((pos.u - .03) / (F.phone ? .12 : .2)) : 1) : i === pos.i + 1 && pos.u ? clamp(F.phone ? (pos.u - .88) / .1 : (pos.u - .72) / .24) : 0; // on a phone the words would cross the faces, so they wait
     if (stages[i]._o !== o) { stages[i]._o = o; stages[i].style.setProperty('--o', o.toFixed(3)); stages[i].style.visibility = o ? '' : 'hidden'; }
   }
   const foot = k => hex(scene(Math.min(k, last), F).foot || SCENES[Math.min(k, last)].ground); behind(`rgb(${mixv(foot(pos.i), foot(pos.i + 1), Math.round(clamp(((pos.u || 0) - .1) / .5) * 20) / 20).map(Math.round)})`);

@@ -89,21 +89,27 @@ html:not(.live) .shot.lens{display:none}
  .rail a[aria-current]::after{width:26px;opacity:1}
 }
 @media (max-height:560px) and (min-aspect-ratio:1/1){.say p+p{display:none}h1{font-size:1.05em}}
+@media (hover:none) and (max-height:560px) and (min-aspect-ratio:1/1){ /* a phone on its side: the menu keeps to the corner, the commands use the width */
+ nav.top{gap:14px;padding:0 max(16px,env(safe-area-inset-right)) 0 16px;justify-content:flex-end;font-size:14px}nav.top :is(.brand,.opt){display:none}html:not(.landed) nav.top::before{display:none}
+ :is(#install,#aerdrop) .say::before{content:"";position:absolute;inset:-10px -18px;z-index:-1;background:var(--ground);filter:blur(9px);opacity:.88}
+ body{font-size:15px}h2.apart{padding-right:44px}.empty p,.pane p{padding:8px 12px;font-size:13px;line-height:1.35}
+ .term{width:auto;margin-inline:max(20px,env(safe-area-inset-left)) max(20px,env(safe-area-inset-right))}
+}
 /* phones and tall windows: the art director's phone frame */
 @media (max-aspect-ratio:1/1){
  :root{--FW:780;--FH:1688;--u:min(calc(100vw/780),calc(100vh/1800))}
  @supports(height:1svh){:root{--u:min(calc(100vw/780),calc(100svh/1800))}}
  body{font-size:clamp(16px,calc(var(--u)*33),24px)}
- .live{--poster:url(stills/olympus-tall.webp)}html:not(.live) .brand{visibility:hidden}nav.top a.opt{display:none}.brand svg{height:24px}
- section{color:var(--ink-p,var(--ink))}.hero h1{color:inherit;font-size:1.1em}
+ .live{--poster:url(stills/olympus-tall.webp)}html:not(.live) .brand{visibility:hidden}.landed nav.top::before{bottom:-12px;mask-image:linear-gradient(#000 82%,transparent)}nav.top a.opt{display:none}.brand svg{height:24px}
+ section{color:var(--ink-p,var(--ink))}h2{color:var(--head-p,var(--head))}.hero h1{color:inherit;font-size:1.1em}
  .on{left:calc(50% + (var(--mx) - 390)*var(--u));top:calc(100% - (1688 - var(--my))*var(--u));width:calc(var(--mw)*var(--u))}
  h2.on{top:calc(134*var(--u));left:calc(50% - 342*var(--u));font-size:calc(var(--msize)*var(--u));display:block!important;right:auto}h2.apart span+span{color:inherit}
  .say.on{top:calc(var(--my)*var(--u));min-width:0}.hero .say.on{top:auto;bottom:max(14px,calc(40*var(--u)))}
  .shot .view{aspect-ratio:var(--mar)}.shot img{width:calc(100%/var(--mcw));height:calc(100%/var(--mch));left:calc(-100%*var(--mcx)/var(--mcw));top:calc(-100%*var(--mcy)/var(--mch))}
  #split .say::before{display:none}.say p+p{margin-top:.5em}
  .only-phone{display:block}.only-wide{display:none}
- #install .stage{padding-top:calc(236*var(--u))}#install h2.on{top:calc(134*var(--u));left:calc(50% - 342*var(--u))}#install .say.on{margin-left:calc(50% - 342*var(--u))}
- .term{margin:calc(640*var(--u)) 16px 0;width:auto;padding:10px 16px 18px}pre{font-size:14px}
+ #install .stage{padding-top:calc(236*var(--u) + max(0px,58px - 134*var(--u)) + 14px)}#install h2.on{top:calc(134*var(--u));left:calc(50% - 342*var(--u))}#install .say.on{margin-left:calc(50% - 342*var(--u))}
+ .term{margin:calc(720*var(--u)) 16px 0;width:auto;padding:10px 16px 18px}pre{font-size:14px}
  html:not(.live){--sw:1350;--sh:1800}html:not(.live) section{--pic:var(--still-tall)}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
@@ -111,6 +117,7 @@ html:not(.live) .shot.lens{display:none}
 /* narrow phones: words use the full width, whatever size the frame has */
 @media (max-aspect-ratio:1/1) and (max-width:560px){
  nav.top{padding-inline:22px}
- h2.on,#install h2.on{left:22px;top:max(calc(134*var(--u)),58px)}.say.on{left:22px;width:calc(100vw - 44px)}section:not(.hero) .say.on{top:calc(var(--my)*var(--u) + max(0px,58px - 134*var(--u)))}#install .say.on{top:auto;margin-left:22px;width:calc(100vw - 44px - 230*var(--u))}
+ h2.on,#install h2.on{left:22px;top:max(calc(134*var(--u)),58px)}.say.on{left:22px;width:calc(100vw - 44px)}section:not(.hero) .say.on{top:calc(var(--my)*var(--u) + max(0px,68px - 134*var(--u)))}#install .say.on{top:auto;margin-left:22px;width:calc(100vw - 44px - 230*var(--u))}
  h2.on{font-size:clamp(34px,calc(var(--msize)*var(--u)),60px)}
 }
+@media (max-aspect-ratio:1/1) and (max-width:380px){.say p+p{font-size:14.5px;line-height:1.42;margin-top:.4em}section:not(.hero) .links{margin-top:.1em}.cmd h3{font-size:15px}.empty p,.pane p{padding:12px 16px}} /* the smallest phones, 553 px of page */

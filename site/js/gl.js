@@ -1,5 +1,5 @@
 import { SCENES, DECKS } from '../scenes.js';
-import { LAYERS, file, place, camera, circle, scene, pc, pick, mix, mixv, smooth, clamp, TOUCH } from './pose.js';
+import { layers, PHONE, TALL, file, place, camera, circle, scene, pc, pick, mix, mixv, smooth, clamp, TOUCH } from './pose.js';
 import * as S from './shaders.js';
 
 const TIERS = [ // render scale cap, cloud scale, march steps
@@ -97,9 +97,9 @@ export class Sky {
       Object.assign(e, { t, ar: im.naturalWidth / im.naturalHeight });
     }).catch(err => console.warn('art missing:', src, String(err))).finally(() => this.loading--);
   }
-  loadFor(i) { return Promise.all(LAYERS.filter(l => l.scene === i).map(l => this.load(file(l)))); }
+  loadFor(i) { return Promise.all(layers(PHONE.matches).filter(l => l.scene === i).map(l => this.load(file(l)))); }
   keep(i) { // scenes far away give their memory back; the browser still has the files
-    const near = new Set(LAYERS.filter(l => Math.abs(l.scene - i) <= 2).map(file)); near.add('art/luts.png');
+    const near = new Set(layers(PHONE.matches).filter(l => Math.abs(l.scene - i) <= (TOUCH ? 1 : 2)).map(file)); near.add('art/luts.png');
     for (const [k, e] of this.tex) if (!near.has(k) && e.t) { this.gl.deleteTexture(e.t); this.tex.delete(k); }
   }
 
@@ -107,7 +107,7 @@ export class Sky {
   sprite(l, pos, F, time, water, kind) {
     const e = this.tex.get(file(l)), g = place(l, pos, F), gl = this.gl, box = y => [g.x / 50 / this.asp, y / 50, g.w / 100 / this.asp, g.h / 100];
     const q = { uTex: e.t, uTime: time, uFlipX: l.flip ? 1 : 0, uAlpha: 1, uFade: pick(l, F.phone).fade || 0, uWater: 0, uFlipY: 0, uKind: kind ?? (l.kind === 'sky' && !SCENES[l.scene].photo ? 1 : 0) };
-    if (l.wide) { const w = 100 * this.asp / g.w, h = 100 / g.h, solid = c => c ? [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255).concat(1) : [0, 0, 0, 0], o = pick(l, F.phone); Object.assign(q, { uWide: 1, uUp: l.kind === 'sky' ? 1 : 0, uRipple: l.ripple || 0, uTrim: [l.size.y / 1000, l.size.h / 1000], uMap: [.5 - g.x / g.w - w / 2 - (l.drift || 0) * Math.sin(time * .07) / 1600, .5 + g.y / g.h - h / 2, w, h], uDeep: solid(o.deep), uLid: solid(o.lid) }); }
+    if (l.wide) { const w = 100 * this.asp / g.w, h = 100 / g.h, solid = c => c ? [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255).concat(1) : [0, 0, 0, 0], o = pick(l, F.phone); Object.assign(q, { uWide: 1, uUp: l.kind === 'sky' ? 1 : 0, uRipple: l.ripple || 0, uTrim: [l.size.y, l.size.h].map(v => v / (l.tall ? TALL[1] : 1000)), uMap: [.5 - g.x / g.w - w / 2 - (l.drift || 0) * Math.sin(time * .07) / 1600, .5 + g.y / g.h - h / 2, w, h], uDeep: solid(o.deep), uLid: solid(o.lid) }); }
     else Object.assign(q, { uWide: 0, uRipple: 0, uDeep: [0, 0, 0, 0], uLid: [0, 0, 0, 0] });
     if (l.sea) { this.use('layer', { ...q, uWater: 1, uFlipY: 1, uBox: box(2 * water - g.y) }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
     if (l.sea) { gl.enable(gl.SCISSOR_TEST); const y = Math.max(0, Math.round((water / 100 + .5) * this.h)); gl.scissor(0, y, this.w, this.h - y); }
@@ -116,14 +116,14 @@ export class Sky {
   // Everything standing in scene `n`, as light, with the volume cloud behind and in front of it.
   stage(target, n, pos, F, time, water) {
     const gl = this.gl, px = [1 / this.c0.w, 1 / this.c0.h], cloud = near => { this.use('comp', { uTex: this.c0.tex, uPx: px, uNear: near }); this.tri(); };
-    const list = LAYERS.filter(l => l.scene === n && l.kind !== 'glow' && this.tex.get(file(l))?.t), back = l => l.kind === 'sky' || l.far; this.open(target);
+    const list = layers(F.phone).filter(l => l.scene === n && l.kind !== 'glow' && this.tex.get(file(l))?.t), back = l => l.kind === 'sky' || l.far; this.open(target);
     for (const l of list.filter(back)) this.sprite(l, pos, F, time, water); if (!SCENES[n].photo) cloud(0); // finished pictures bring their own far clouds
     for (const l of list.filter(l => !back(l))) this.sprite(l, pos, F, time, water); cloud(1); gl.disable(gl.BLEND);
   }
   // The same scene in its own colors, for scenes that arrive as finished pictures.
   paint(target, n, pos, F, time, water) {
     const gl = this.gl; this.open(target);
-    for (const l of LAYERS) if (l.scene === n && this.tex.get(file(l))?.t) {
+    for (const l of layers(F.phone)) if (l.scene === n && this.tex.get(file(l))?.t) {
       if (l.kind === 'glow') gl.blendColor(0, 0, 0, .26 + .2 * Math.sin(time * .9) + .06 * Math.sin(time * 2.3)), gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE); // breathes slowly, never flashes
       this.sprite(l, pos, F, time, water, 2); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     }
@@ -134,14 +134,14 @@ export class Sky {
     const cam = camera(pos, F), cr = pc(F, ...scene(SCENES.length - 1, F).crater), Z = 25, crater = [cr[0] / 100 * Z + sway, cam.y + (cr[1] / 100 + cam.pitch) * Z, Z], water = -cam.pitch * 100;
     const common = { uRes: [this.w, this.h], uCam: [sway, cam.y, 0], uPitch: cam.pitch, uTime: t, uNoise: this.noise, uEmber: mix(a.look.ember || 0, b.look.ember || 0, v), uCrater: crater };
     [this.c0, this.c1] = [this.c1, this.c0]; gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, this.c0.fb); gl.viewport(0, 0, this.c0.w, this.c0.h);
-    this.use('clouds', { ...common, uDeck: this.deck, uPrev: this.c1.tex, uDeckR: this.deckR, uSplit: SPLIT, uCover: mix(a.thin, b.thin, v) + (pos.i < 4 ? .5 * hump : 0), // the tide and the lava do the covering themselves
+    this.use('clouds', { ...common, uDeck: this.deck, uPrev: this.c1.tex, uDeckR: this.deckR, uSplit: SPLIT, uCover: mix(a.thin, b.thin, v) + (pos.i < 4 ? (F.phone ? .15 : .5) * hump : 0), // the tide and the lava do the covering themselves
       uClear: mix(a.clear, b.clear, v) * (1 - .7 * hump ** 1.6), uVeil: 0,
       uBlend: this.fresh ? 1 : blend, uFrame: blend < 1 ? this.frame % 64 : 0, uSteps: this.T[this.tier].steps });
     this.tri(); this.fresh = false;
     const P = clamp((u - .1) / .58);
     if (P < 1) this.stage(this.A, pos.i, pos, F, t, water); if (P > 0) this.stage(this.B, j, pos, F, t, water);
     if (a.photo && P < 1) this.paint(this.P, pos.i, pos, F, t, water); if (b.photo && P > 0) this.paint(this.Q, j, pos, F, t, water);
-    const half = s => s.halves ? pc(F, pick(s.halves, F.phone).x, 0)[0] : -999, look = s => pick(s.look, F.phone), left = s => pack((s.halves || s).look), c = circle(pos, F), [cx, cy] = pc(F, c[0], c[1]);
+    const half = s => s.halves ? pc(F, pick(s.halves, F.phone).x, 0)[0] : -999, look = s => pick(s.look, F.phone), left = s => pack(pick((s.halves || s).look, F.phone)), c = circle(pos, F), [cx, cy] = pc(F, c[0], c[1]);
     const calm = s => { const q = pc(F, s.calm[0], s.calm[1]); return [...q, s.calm[2] * F.k, s.calm[3] * F.k]; }, late = u > .5;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.w, this.h);
     this.use('final', { ...common, uA: this.A.tex, uB: this.B.tex, uPhoto: this.P.tex, uPhotoB: this.Q.tex, uPhotoOn: [a.photo ? 1 : 0, b.photo ? 1 : 0], uScrim: [look(a).scrim || 0, look(b).scrim || 0], uTopS: [a, b].map(s => s.photo ? look(s).top || 0 : 1), uFrom: pc(F, b.circle[0], b.circle[1]), uHalfTop: F.phone && (a.halves || b.halves) ? pc(F, 0, pick((a.halves || b.halves), true).top)[1] : 999, uLut: this.tex.get('art/luts.png').t, uP: P, uHalfA: half(a), uHalfB: half(b), uBurst: this.burst, uSeed: this.seed, uSea: a.look.sea || b.look.sea ? 1 : 0,

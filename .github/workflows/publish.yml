@@ -30,7 +30,7 @@ jobs:
       - name: Install tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends createrepo-c rpm apt-utils gnupg
+          sudo apt-get install -y --no-install-recommends createrepo-c rpm apt-utils gnupg appstream appstream-compose cpio
       - name: Build
         env:
           GH_TOKEN: ${{ github.token }}

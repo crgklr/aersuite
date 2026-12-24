@@ -3,7 +3,7 @@
 # repositories made from the newest release of each app. Rebuilt from the
 # releases every time, so no packages are kept in git.
 #
-# Needs createrepo_c, rpmsign, apt-ftparchive, gpg and, for downloads, gh.
+# Needs createrepo_c, appstreamcli compose, cpio, rpmsign, apt-ftparchive, gpg and, for downloads, gh.
 # PACKAGE_SIGNING_KEY: the private signing key, armored.
 # LOCAL_DIST=dir: take packages from this folder instead of GitHub (testing).
 set -euo pipefail
@@ -54,6 +54,12 @@ done
 
 rpmsign --define "__gpg $(command -v gpg)" --define "_gpg_name $fpr" --define "_openpgp_sign_id $fpr" --addsign "$out"/rpm/fedora44/*.rpm
 createrepo_c --quiet "$out/rpm/fedora44"
+# What Discover and GNOME Software list the apps from.
+catalog=$(mktemp -d)
+scripts/catalog.py aer "$out/rpm/fedora44" "$catalog"
+modifyrepo_c --mdtype=appstream "$catalog/appstream.xml.gz" "$out/rpm/fedora44/repodata"
+modifyrepo_c --mdtype=appstream-icons "$catalog/appstream-icons.tar.gz" "$out/rpm/fedora44/repodata"
+rm -r "$catalog"
 gpg --batch --yes --detach-sign --armor "$out/rpm/fedora44/repodata/repomd.xml"
 cat > "$out/aer.repo" <<REPO
 [aer]

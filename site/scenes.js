@@ -135,7 +135,7 @@ sudo dnf install aerplay aeremote nautilus-pillars nautilus-split` },
         { title: 'Ubuntu 26.04 and Debian 13', code: `. /etc/os-release
 sudo install -d /etc/apt/keyrings
 sudo curl -fsSL -o /etc/apt/keyrings/aer.gpg https://crgklr.github.io/aersuite/aer.gpg
-echo "deb [signed-by=/etc/apt/keyrings/aer.gpg] https://crgklr.github.io/aersuite/deb/$ID$VERSION_ID ./" | sudo tee /etc/apt/sources.list.d/aer.list
+echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/aer.gpg] https://crgklr.github.io/aersuite/deb/$ID$VERSION_ID stable main" | sudo tee /etc/apt/sources.list.d/aer.list
 sudo apt update
 sudo apt install aerplay aeremote nautilus-pillars nautilus-split` },
         { title: 'Only the GNOME Files extensions', code: `curl -fsSL https://crgklr.github.io/aersuite/extensions.sh | bash`,

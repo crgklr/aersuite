@@ -71,16 +71,30 @@ repo_gpgcheck=1
 gpgkey=$url/aer.asc
 REPO
 
-for d in "${debs[@]}"; do (
-  cd "$out/deb/$d"
-  apt-ftparchive packages . > Packages
-  gzip -9kn Packages
-  rel=$(mktemp)
-  apt-ftparchive -o APT::FTPArchive::Release::Origin=Aer -o APT::FTPArchive::Release::Label="Aer Suite" release . > "$rel"
+# Lists and signs the current folder; arguments are more settings for its Release file.
+sign_release() {
+  local rel; rel=$(mktemp)
+  apt-ftparchive -o APT::FTPArchive::Release::Origin=Aer -o APT::FTPArchive::Release::Label="Aer Suite" "$@" release . > "$rel"
   mv "$rel" Release
   chmod 644 Release
   gpg --batch --yes --clearsign -o InRelease Release
   gpg --batch --yes --detach-sign --armor -o Release.gpg Release
+}
+catalog=$PWD/scripts/catalog.py
+for d in "${debs[@]}"; do (
+  cd "$out/deb/$d"
+  apt-ftparchive packages . > Packages
+  gzip -9kn Packages
+  # "deb … stable main": the layout that can carry a catalog for app stores.
+  mkdir -p dists/stable/main/binary-amd64
+  cp Packages Packages.gz dists/stable/main/binary-amd64/
+  "$catalog" aer . dists/stable/main/dep11
+  (cd dists/stable && sign_release -o APT::FTPArchive::Release::Suite=stable -o APT::FTPArchive::Release::Codename=stable \
+    -o APT::FTPArchive::Release::Components=main -o APT::FTPArchive::Release::Architectures=amd64)
+  # "deb … ./": the plain layout the site gave out until December 24, 2026.
+  rm -f InRelease Release Release.gpg
+  mkdir ../flat && ln Packages Packages.gz ../flat/
+  (cd ../flat && sign_release) && mv ../flat/{InRelease,Release,Release.gpg} . && rm -r ../flat
 ); done
 
 # The Files extensions' installer, at a short address (LOCAL_INSTALLER for testing).

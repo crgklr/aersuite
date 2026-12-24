@@ -110,7 +110,7 @@ sudo dnf install aerplay aeremote nautilus-pillars nautilus-split</code></pre></
 <div class="line"><pre tabindex="0"><code>. /etc/os-release
 sudo install -d /etc/apt/keyrings
 sudo curl -fsSL -o /etc/apt/keyrings/aer.gpg https://crgklr.github.io/aersuite/aer.gpg
-echo "deb [signed-by=/etc/apt/keyrings/aer.gpg] https://crgklr.github.io/aersuite/deb/$ID$VERSION_ID ./" | sudo tee /etc/apt/sources.list.d/aer.list
+echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/aer.gpg] https://crgklr.github.io/aersuite/deb/$ID$VERSION_ID stable main" | sudo tee /etc/apt/sources.list.d/aer.list
 sudo apt update
 sudo apt install aerplay aeremote nautilus-pillars nautilus-split</code></pre></div></div>
 <div class="cmd"><header><h3>Only the GNOME Files extensions</h3><button type="button" hidden aria-label="Copy the Only the GNOME Files extensions commands">Copy</button></header>
